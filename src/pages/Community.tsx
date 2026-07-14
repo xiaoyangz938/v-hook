@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Search, Bell, ShoppingCart, Download, X, Eye, LayoutGrid, Clock, Globe, Beaker, Sparkles, Settings, HelpCircle, Heart, Upload, Image as ImageIcon, Trash2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '../lib/utils';
+import seedCommunityItems from '../../data/community-items.json';
 
 type CommunityItem = {
   id: number;
@@ -22,13 +23,44 @@ type CommunityItem = {
   storageKey?: string;
 };
 
+const COMMUNITY_ITEMS_STORAGE_KEY = 'vhook-community-items';
+const COMMUNITY_UPLOAD_LIMIT_MB = 4;
+const seedItems = seedCommunityItems as CommunityItem[];
+
+function readStoredCommunityItems() {
+  try {
+    const rawItems = window.localStorage.getItem(COMMUNITY_ITEMS_STORAGE_KEY);
+    if (!rawItems) return null;
+
+    const parsedItems = JSON.parse(rawItems) as CommunityItem[];
+    return Array.isArray(parsedItems) ? parsedItems : null;
+  } catch {
+    return null;
+  }
+}
+
+function fileToDataUrl(file: File) {
+  return new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(new Error(`Failed to read ${file.name}`));
+    reader.readAsDataURL(file);
+  });
+}
+
+function ensureFileFitsLocalStorage(file: File | null) {
+  if (!file) return;
+
+  const limitBytes = COMMUNITY_UPLOAD_LIMIT_MB * 1024 * 1024;
+  if (file.size > limitBytes) {
+    throw new Error(`${file.name} is too large for temporary browser storage. Please keep each file under ${COMMUNITY_UPLOAD_LIMIT_MB}MB.`);
+  }
+}
+
 export default function Community() {
   const [items, setItems] = useState<CommunityItem[]>([]);
-  const [publicUploadsEnabled, setPublicUploadsEnabled] = useState(true);
-  const [adminAuthEnabled, setAdminAuthEnabled] = useState(false);
-  const [isAdmin, setIsAdmin] = useState(false);
-  const [adminPassword, setAdminPassword] = useState('');
-  const [isAdminModalOpen, setIsAdminModalOpen] = useState(false);
+  const [hasLoadedItems, setHasLoadedItems] = useState(false);
+  const [publicUploadsEnabled] = useState(true);
   const [activeTab, setActiveTab] = useState<'online' | 'library' | 'recent'>('online');
   const [selectedItem, setSelectedItem] = useState<CommunityItem | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -43,32 +75,19 @@ export default function Community() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
-    const storedPassword = window.localStorage.getItem('vhook-admin-password');
-    if (storedPassword) {
-      setAdminPassword(storedPassword);
-      setIsAdmin(true);
-    }
-
-    fetch('/api/config')
-      .then((response) => response.json())
-      .then((data: { publicUploadsEnabled?: boolean; adminAuthEnabled?: boolean }) => {
-        setPublicUploadsEnabled(Boolean(data.publicUploadsEnabled));
-        setAdminAuthEnabled(Boolean(data.adminAuthEnabled));
-      })
-      .catch(() => {
-        setPublicUploadsEnabled(false);
-        setAdminAuthEnabled(false);
-      });
-
-    fetch('/api/community')
-      .then((response) => response.json())
-      .then((data: { items?: CommunityItem[] }) => {
-        setItems((data.items || []).sort((a, b) => b.id - a.id));
-      })
-      .catch(() => {
-        setItems([]);
-      });
+    setItems((readStoredCommunityItems() || seedItems).sort((a, b) => b.id - a.id));
+    setHasLoadedItems(true);
   }, []);
+
+  useEffect(() => {
+    if (!hasLoadedItems) return;
+
+    try {
+      window.localStorage.setItem(COMMUNITY_ITEMS_STORAGE_KEY, JSON.stringify(items));
+    } catch {
+      window.alert('Browser storage is full. Please delete a temporary upload before adding more files.');
+    }
+  }, [hasLoadedItems, items]);
 
   const handleOpenItem = (item: CommunityItem) => {
     setSelectedItem(item);
@@ -86,24 +105,9 @@ export default function Community() {
     }
   };
 
-  const handleDeleteItem = async (id: number) => {
-    try {
-      const response = await fetch(`/api/community/${id}`, {
-        method: 'DELETE',
-        headers: {
-          'x-vhook-admin-password': adminPassword,
-        },
-      });
-
-      if (!response.ok) {
-        throw new Error('Failed to delete community item');
-      }
-
-      setItems((prev) => prev.filter((item) => item.id !== id));
-      setSelectedItem((prev) => (prev?.id === id ? null : prev));
-    } catch (error) {
-      window.alert('Delete failed. Please try again.');
-    }
+  const handleDeleteItem = (id: number) => {
+    setItems((prev) => prev.filter((item) => item.id !== id));
+    setSelectedItem((prev) => (prev?.id === id ? null : prev));
   };
 
   const filteredItems = items
@@ -138,43 +142,36 @@ export default function Community() {
       return;
     }
 
-      setIsSubmitting(true);
+    setIsSubmitting(true);
     try {
-      const formData = new FormData();
-      formData.append('title', title);
-      formData.append('author', author);
-      formData.append('description', description);
+      ensureFileFitsLocalStorage(coverImageFile);
+      ensureFileFitsLocalStorage(gcodeFile);
+      ensureFileFitsLocalStorage(tdmFile);
 
-      if (coverImageFile) {
-        formData.append('coverImage', coverImageFile);
-      }
+      const [coverImageUrl, gcodeUrl, tdmUrl] = await Promise.all([
+        coverImageFile ? fileToDataUrl(coverImageFile) : Promise.resolve('/media/images/uploaded/home/cover.png'),
+        gcodeFile ? fileToDataUrl(gcodeFile) : Promise.resolve(undefined),
+        tdmFile ? fileToDataUrl(tdmFile) : Promise.resolve(undefined),
+      ]);
 
-      if (gcodeFile) {
-        formData.append('gcodeFile', gcodeFile);
-      }
+      const item: CommunityItem = {
+        id: Date.now(),
+        title: title.trim() || 'New V-Hook Creation',
+        author: author.trim() || 'You',
+        image: coverImageUrl,
+        views: '0',
+        downloads: '0',
+        description: description.trim(),
+        gcodeFileName: gcodeFile?.name,
+        gcodeUrl,
+        tdmFileName: tdmFile?.name,
+        tdmUrl,
+        isUserCreated: true,
+        storageKey: `local-${Date.now()}`,
+      };
 
-      if (tdmFile) {
-        formData.append('tdmFile', tdmFile);
-      }
-
-      const response = await fetch('/api/community', {
-        method: 'POST',
-        headers: {
-          'x-vhook-admin-password': adminPassword,
-        },
-        body: formData,
-      });
-
-      if (!response.ok) {
-        const data = (await response.json().catch(() => null)) as { error?: string } | null;
-        throw new Error(data?.error || 'Failed to create community item');
-      }
-
-      const data = (await response.json()) as { item?: CommunityItem };
-      if (data.item) {
-        setActiveTab('online');
-        setItems((prev) => [data.item!, ...prev.filter((item) => item.id !== data.item!.id)]);
-      }
+      setActiveTab('online');
+      setItems((prev) => [item, ...prev]);
 
       setIsModalOpen(false);
       resetUploadForm();
@@ -182,37 +179,6 @@ export default function Community() {
       window.alert(error instanceof Error ? error.message : 'Upload failed. Please try again.');
       setIsSubmitting(false);
     }
-  };
-
-  const handleAdminLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-
-    try {
-      const response = await fetch('/api/admin/session', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ password: adminPassword }),
-      });
-
-      if (!response.ok) {
-        const data = (await response.json().catch(() => null)) as { error?: string } | null;
-        throw new Error(data?.error || 'Admin login failed');
-      }
-
-      window.localStorage.setItem('vhook-admin-password', adminPassword);
-      setIsAdmin(true);
-      setIsAdminModalOpen(false);
-    } catch (error) {
-      window.alert(error instanceof Error ? error.message : 'Admin login failed');
-    }
-  };
-
-  const handleAdminLogout = () => {
-    window.localStorage.removeItem('vhook-admin-password');
-    setAdminPassword('');
-    setIsAdmin(false);
   };
 
   return (
@@ -314,7 +280,7 @@ export default function Community() {
                   {activeTab === 'recent' && 'Recently Opened'}
                 </h1>
               </div>
-              {publicUploadsEnabled && isAdmin ? (
+              {publicUploadsEnabled ? (
                 <div className="flex items-center gap-3">
                   <button
                     onClick={() => setIsModalOpen(true)}
@@ -323,20 +289,7 @@ export default function Community() {
                     <Upload className="w-4 h-4" />
                     Upload Creation
                   </button>
-                  <button
-                    onClick={handleAdminLogout}
-                    className="rounded-full border border-gray-200 px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50"
-                  >
-                    Admin Logout
-                  </button>
                 </div>
-              ) : adminAuthEnabled ? (
-                <button
-                  onClick={() => setIsAdminModalOpen(true)}
-                  className="rounded-full border border-gray-200 px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50"
-                >
-                  Admin Login
-                </button>
               ) : (
                 <div className="rounded-full border border-gray-200 px-4 py-2 text-sm font-medium text-gray-500">
                   Upload disabled on public site
@@ -429,7 +382,7 @@ export default function Community() {
                     >
                       <Heart className="w-5 h-5" fill={selectedItem.isLiked ? 'currentColor' : 'none'} />
                     </button>
-                    {publicUploadsEnabled && isAdmin && (selectedItem.isUserCreated || selectedItem.author === 'You') && (
+                    {selectedItem.isUserCreated && (
                       <button
                         onClick={() => handleDeleteItem(selectedItem.id)}
                         className="p-3 rounded-full bg-white border border-gray-200 text-gray-400 hover:text-red-500 hover:bg-red-50 hover:border-red-100 transition-colors"
@@ -472,56 +425,6 @@ export default function Community() {
                   </div>
                 </div>
               </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
-
-      <AnimatePresence>
-        {isAdminModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setIsAdminModalOpen(false)}
-              className="absolute inset-0 bg-black/60 backdrop-blur-sm"
-            />
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="relative z-10 w-full max-w-sm overflow-hidden rounded-3xl bg-white shadow-2xl"
-            >
-              <div className="flex items-center justify-between border-b border-gray-100 p-6">
-                <h2 className="text-xl font-bold text-gray-900">Admin Login</h2>
-                <button
-                  onClick={() => setIsAdminModalOpen(false)}
-                  className="rounded-full p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-
-              <form onSubmit={handleAdminLogin} className="space-y-5 p-6">
-                <div>
-                  <label className="mb-2 block text-sm font-medium text-gray-700">Admin Password</label>
-                  <input
-                    type="password"
-                    value={adminPassword}
-                    onChange={(e) => setAdminPassword(e.target.value)}
-                    placeholder="Enter admin password"
-                    className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 outline-none transition-all focus:bg-white focus:border-transparent focus:ring-2 focus:ring-blue-500"
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  className="w-full rounded-xl bg-gray-900 px-4 py-2.5 font-medium text-white transition-colors hover:bg-gray-800"
-                >
-                  Login as Admin
-                </button>
-              </form>
             </motion.div>
           </div>
         )}
