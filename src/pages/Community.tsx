@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Search, Bell, ShoppingCart, Download, X, Eye, LayoutGrid, Clock, Globe, Beaker, Sparkles, Settings, HelpCircle, Heart, Upload, Image as ImageIcon, Trash2 } from 'lucide-react';
+import { Search, Download, X, Eye, LayoutGrid, Clock, Globe, Settings, Github, Heart, Upload, Image as ImageIcon, Trash2, RotateCcw, FileText, Info } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '../lib/utils';
 import seedCommunityItems from '../../data/community-items.json';
@@ -62,8 +62,11 @@ export default function Community() {
   const [hasLoadedItems, setHasLoadedItems] = useState(false);
   const [publicUploadsEnabled] = useState(true);
   const [activeTab, setActiveTab] = useState<'online' | 'library' | 'recent'>('online');
+  const [searchQuery, setSearchQuery] = useState('');
   const [selectedItem, setSelectedItem] = useState<CommunityItem | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [isAboutOpen, setIsAboutOpen] = useState(false);
   const [title, setTitle] = useState('');
   const [author, setAuthor] = useState('You');
   const [description, setDescription] = useState('');
@@ -110,11 +113,30 @@ export default function Community() {
     setSelectedItem((prev) => (prev?.id === id ? null : prev));
   };
 
+  const handleResetLocalData = () => {
+    const shouldReset = window.confirm('Reset local uploads, saved items, and recently opened history for this browser?');
+    if (!shouldReset) return;
+
+    window.localStorage.removeItem(COMMUNITY_ITEMS_STORAGE_KEY);
+    setItems([...seedItems].sort((a, b) => b.id - a.id));
+    setSelectedItem(null);
+    setActiveTab('online');
+    setSearchQuery('');
+  };
+
+  const normalizedSearchQuery = searchQuery.trim().toLowerCase();
   const filteredItems = items
     .filter((item) => {
       if (activeTab === 'library') return item.isLiked;
       if (activeTab === 'recent') return item.lastOpenedAt !== undefined;
       return true;
+    })
+    .filter((item) => {
+      if (!normalizedSearchQuery) return true;
+
+      return [item.title, item.author, item.description]
+        .filter(Boolean)
+        .some((value) => value!.toLowerCase().includes(normalizedSearchQuery));
     })
     .sort((a, b) => {
       if (activeTab === 'recent') {
@@ -197,21 +219,12 @@ export default function Community() {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <input
               type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search models, creators, or tags..."
               className="w-full pl-10 pr-4 py-2.5 bg-gray-50 border border-transparent rounded-full text-sm focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all outline-none"
             />
           </div>
-        </div>
-
-        <div className="flex items-center gap-4 text-gray-600">
-          <button className="hover:text-gray-900 transition-colors relative">
-            <Bell className="w-5 h-5" />
-            <span className="absolute -top-1 -right-1 w-2 h-2 bg-red-500 rounded-full" />
-          </button>
-          <button className="hover:text-gray-900 transition-colors">
-            <ShoppingCart className="w-5 h-5" />
-          </button>
-          <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-blue-500 to-purple-500 shadow-inner cursor-pointer hover:ring-2 ring-offset-2 ring-blue-500 transition-all" />
         </div>
       </header>
 
@@ -248,25 +261,23 @@ export default function Community() {
               <Globe className="w-4 h-4" />
               Online
             </button>
-            <button className="w-full flex items-center gap-3 px-4 py-3 text-sm font-medium text-gray-600 rounded-full hover:bg-gray-50 transition-colors">
-              <Beaker className="w-4 h-4" />
-              MakerLab
-            </button>
-            <button className="w-full flex items-center gap-3 px-4 py-3 text-sm font-medium text-gray-600 rounded-full hover:bg-gray-50 transition-colors">
-              <Sparkles className="w-4 h-4" />
-              Creator Treasure
-            </button>
           </nav>
 
           <div className="p-4 space-y-1 border-t border-gray-100 shrink-0">
-            <a href="#" className="flex items-center gap-3 px-4 py-3 text-sm font-medium text-gray-600 rounded-full hover:bg-gray-50 transition-colors">
+            <button
+              onClick={() => setIsSettingsOpen(true)}
+              className="w-full flex items-center gap-3 px-4 py-3 text-sm font-medium text-gray-600 rounded-full hover:bg-gray-50 transition-colors"
+            >
               <Settings className="w-4 h-4" />
               Settings
-            </a>
-            <a href="#" className="flex items-center gap-3 px-4 py-3 text-sm font-medium text-gray-600 rounded-full hover:bg-gray-50 transition-colors">
-              <HelpCircle className="w-4 h-4" />
-              Support
-            </a>
+            </button>
+            <button
+              onClick={() => setIsAboutOpen(true)}
+              className="w-full flex items-center gap-3 px-4 py-3 text-sm font-medium text-gray-600 rounded-full hover:bg-gray-50 transition-colors"
+            >
+              <Info className="w-4 h-4" />
+              About / GitHub
+            </button>
           </div>
         </aside>
 
@@ -334,6 +345,11 @@ export default function Community() {
                 ))}
               </AnimatePresence>
             </div>
+            {filteredItems.length === 0 && (
+              <div className="rounded-2xl border border-dashed border-gray-200 p-10 text-center">
+                <p className="text-sm font-medium text-gray-500">No community projects match this view.</p>
+              </div>
+            )}
           </div>
         </main>
       </div>
@@ -423,6 +439,119 @@ export default function Community() {
                       )}
                     </div>
                   </div>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {isSettingsOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setIsSettingsOpen(false)}
+              className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+            />
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 20 }}
+              className="relative z-10 w-full max-w-md overflow-hidden rounded-3xl bg-white shadow-2xl"
+            >
+              <div className="flex items-center justify-between border-b border-gray-100 p-6">
+                <h2 className="text-xl font-bold text-gray-900">Settings</h2>
+                <button
+                  onClick={() => setIsSettingsOpen(false)}
+                  className="rounded-full p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              <div className="space-y-5 p-6">
+                <div className="rounded-2xl bg-gray-50 p-4">
+                  <div className="flex items-start gap-3">
+                    <Info className="mt-0.5 h-5 w-5 shrink-0 text-gray-500" />
+                    <div>
+                      <h3 className="font-semibold text-gray-900">Local browser storage</h3>
+                      <p className="mt-1 text-sm leading-relaxed text-gray-600">
+                        Uploads, saved models, and recent history are stored only in this browser for now.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <button
+                  onClick={handleResetLocalData}
+                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm font-semibold text-red-600 transition-colors hover:bg-red-100"
+                >
+                  <RotateCcw className="h-4 w-4" />
+                  Reset Local Data
+                </button>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {isAboutOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setIsAboutOpen(false)}
+              className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+            />
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 20 }}
+              className="relative z-10 w-full max-w-md overflow-hidden rounded-3xl bg-white shadow-2xl"
+            >
+              <div className="flex items-center justify-between border-b border-gray-100 p-6">
+                <h2 className="text-xl font-bold text-gray-900">About V-Hook</h2>
+                <button
+                  onClick={() => setIsAboutOpen(false)}
+                  className="rounded-full p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              <div className="space-y-4 p-6">
+                <p className="text-sm leading-relaxed text-gray-600">
+                  V-Hook is an open research community site for sharing vibration-driven hook projects, fabrication files, and examples.
+                </p>
+                <div className="grid gap-3">
+                  <a
+                    href="https://github.com/xiaoyangz938/v-hook"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex items-center justify-between rounded-xl border border-gray-200 px-4 py-3 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-50"
+                  >
+                    <span className="flex items-center gap-3">
+                      <Github className="h-4 w-4" />
+                      GitHub Repository
+                    </span>
+                    <span className="text-gray-400">Open</span>
+                  </a>
+                  <Link
+                    to="/v-hook"
+                    onClick={() => setIsAboutOpen(false)}
+                    className="flex items-center justify-between rounded-xl border border-gray-200 px-4 py-3 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-50"
+                  >
+                    <span className="flex items-center gap-3">
+                      <FileText className="h-4 w-4" />
+                      Paper / Docs
+                    </span>
+                    <span className="text-gray-400">View</span>
+                  </Link>
                 </div>
               </div>
             </motion.div>
