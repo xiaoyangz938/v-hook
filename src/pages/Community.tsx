@@ -12,9 +12,9 @@ type CommunityItem = {
   image: string;
   views: string;
   downloads: string;
-  description?: string;
-  vibrationFrequency?: string;
-  payloadLoad?: string;
+  vibrationCondition?: string;
+  contactSurface?: string;
+  loadCondition?: string;
   isLiked?: boolean;
   lastOpenedAt?: number;
   gcodeFileName?: string;
@@ -71,9 +71,9 @@ export default function Community() {
   const [isAboutOpen, setIsAboutOpen] = useState(false);
   const [title, setTitle] = useState('');
   const [author, setAuthor] = useState('You');
-  const [description, setDescription] = useState('');
-  const [vibrationFrequencyHz, setVibrationFrequencyHz] = useState('');
-  const [payloadLoadG, setPayloadLoadG] = useState('');
+  const [vibrationCondition, setVibrationCondition] = useState('');
+  const [contactSurface, setContactSurface] = useState('');
+  const [loadCondition, setLoadCondition] = useState('');
   const [coverImageFile, setCoverImageFile] = useState<File | null>(null);
   const [coverImagePreview, setCoverImagePreview] = useState<string | null>(null);
   const [gcodeFile, setGcodeFile] = useState<File | null>(null);
@@ -138,8 +138,8 @@ export default function Community() {
     .filter((item) => {
       if (!normalizedSearchQuery) return true;
 
-      return [item.title, item.author, item.description]
-        .concat([item.vibrationFrequency, item.payloadLoad])
+      return [item.title, item.author]
+        .concat([item.vibrationCondition, item.contactSurface, item.loadCondition])
         .filter(Boolean)
         .some((value) => value!.toLowerCase().includes(normalizedSearchQuery));
     })
@@ -153,9 +153,9 @@ export default function Community() {
   const resetUploadForm = () => {
     setTitle('');
     setAuthor('You');
-    setDescription('');
-    setVibrationFrequencyHz('');
-    setPayloadLoadG('');
+    setVibrationCondition('');
+    setContactSurface('');
+    setLoadCondition('');
     setCoverImageFile(null);
     setCoverImagePreview(null);
     setGcodeFile(null);
@@ -190,9 +190,9 @@ export default function Community() {
         image: coverImageUrl,
         views: '0',
         downloads: '0',
-        description: description.trim(),
-        vibrationFrequency: `${vibrationFrequencyHz.trim()} Hz`,
-        payloadLoad: `${payloadLoadG.trim()} g`,
+        vibrationCondition: vibrationCondition.trim(),
+        contactSurface: contactSurface.trim(),
+        loadCondition: loadCondition.trim(),
         gcodeFileName: gcodeFile?.name,
         gcodeUrl,
         tdmFileName: tdmFile?.name,
@@ -419,21 +419,18 @@ export default function Community() {
                   </div>
                 </div>
 
-                <div className="prose prose-gray max-w-none">
-                  <h3 className="text-lg font-bold text-gray-900 mb-2">Description</h3>
-                  <p className="text-gray-600 leading-relaxed">
-                    {selectedItem.description || 'No description provided for this creation.'}
-                  </p>
-                </div>
-
-                <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-3">
                   <div className="rounded-2xl bg-gray-50 p-4">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-gray-400">Vibration Frequency</p>
-                    <p className="mt-1 font-semibold text-gray-900">{selectedItem.vibrationFrequency || 'Not specified'}</p>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-gray-400">Vibration Condition</p>
+                    <p className="mt-1 font-semibold text-gray-900">{selectedItem.vibrationCondition || 'Not specified'}</p>
                   </div>
                   <div className="rounded-2xl bg-gray-50 p-4">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-gray-400">Payload / Load</p>
-                    <p className="mt-1 font-semibold text-gray-900">{selectedItem.payloadLoad || 'Not specified'}</p>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-gray-400">Contact Surface</p>
+                    <p className="mt-1 font-semibold text-gray-900">{selectedItem.contactSurface || 'Not specified'}</p>
+                  </div>
+                  <div className="rounded-2xl bg-gray-50 p-4">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-gray-400">Load</p>
+                    <p className="mt-1 font-semibold text-gray-900">{selectedItem.loadCondition || 'Not specified'}</p>
                   </div>
                 </div>
 
@@ -635,31 +632,39 @@ export default function Community() {
                   />
                 </div>
 
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Vibration Frequency (Hz)</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Vibration Condition</label>
                     <input
-                      type="number"
+                      type="text"
                       required
-                      min="0"
-                      step="0.1"
-                      value={vibrationFrequencyHz}
-                      onChange={(e) => setVibrationFrequencyHz(e.target.value)}
-                      placeholder="e.g., 80"
+                      value={vibrationCondition}
+                      onChange={(e) => setVibrationCondition(e.target.value)}
+                      placeholder="e.g., 80 Hz vibration platform, 90 V output"
                       className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all outline-none"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Payload / Load (g)</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Contact Surface</label>
                     <input
-                      type="number"
+                      type="text"
                       required
-                      min="0"
-                      step="0.1"
-                      value={payloadLoadG}
-                      onChange={(e) => setPayloadLoadG(e.target.value)}
-                      placeholder="e.g., 120"
+                      value={contactSurface}
+                      onChange={(e) => setContactSurface(e.target.value)}
+                      placeholder="e.g., smooth acrylic sheet"
+                      className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Load</label>
+                    <input
+                      type="text"
+                      required
+                      value={loadCondition}
+                      onChange={(e) => setLoadCondition(e.target.value)}
+                      placeholder="e.g., carried a 120 g payload"
                       className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all outline-none"
                     />
                   </div>
@@ -743,17 +748,6 @@ export default function Community() {
                       )}
                     </label>
                   </div>
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Description</label>
-                  <textarea
-                    rows={3}
-                    value={description}
-                    onChange={(e) => setDescription(e.target.value)}
-                    placeholder="Tell us about your creation..."
-                    className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all outline-none resize-none"
-                  />
                 </div>
 
                 <div className="flex items-start gap-3 pt-2">
