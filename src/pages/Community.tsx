@@ -13,6 +13,8 @@ type CommunityItem = {
   views: string;
   downloads: string;
   description?: string;
+  vibrationFrequency?: string;
+  payloadLoad?: string;
   isLiked?: boolean;
   lastOpenedAt?: number;
   gcodeFileName?: string;
@@ -70,6 +72,8 @@ export default function Community() {
   const [title, setTitle] = useState('');
   const [author, setAuthor] = useState('You');
   const [description, setDescription] = useState('');
+  const [vibrationFrequencyHz, setVibrationFrequencyHz] = useState('');
+  const [payloadLoadG, setPayloadLoadG] = useState('');
   const [coverImageFile, setCoverImageFile] = useState<File | null>(null);
   const [coverImagePreview, setCoverImagePreview] = useState<string | null>(null);
   const [gcodeFile, setGcodeFile] = useState<File | null>(null);
@@ -135,6 +139,7 @@ export default function Community() {
       if (!normalizedSearchQuery) return true;
 
       return [item.title, item.author, item.description]
+        .concat([item.vibrationFrequency, item.payloadLoad])
         .filter(Boolean)
         .some((value) => value!.toLowerCase().includes(normalizedSearchQuery));
     })
@@ -149,6 +154,8 @@ export default function Community() {
     setTitle('');
     setAuthor('You');
     setDescription('');
+    setVibrationFrequencyHz('');
+    setPayloadLoadG('');
     setCoverImageFile(null);
     setCoverImagePreview(null);
     setGcodeFile(null);
@@ -184,6 +191,8 @@ export default function Community() {
         views: '0',
         downloads: '0',
         description: description.trim(),
+        vibrationFrequency: `${vibrationFrequencyHz.trim()} Hz`,
+        payloadLoad: `${payloadLoadG.trim()} g`,
         gcodeFileName: gcodeFile?.name,
         gcodeUrl,
         tdmFileName: tdmFile?.name,
@@ -417,6 +426,17 @@ export default function Community() {
                   </p>
                 </div>
 
+                <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div className="rounded-2xl bg-gray-50 p-4">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-gray-400">Vibration Frequency</p>
+                    <p className="mt-1 font-semibold text-gray-900">{selectedItem.vibrationFrequency || 'Not specified'}</p>
+                  </div>
+                  <div className="rounded-2xl bg-gray-50 p-4">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-gray-400">Payload / Load</p>
+                    <p className="mt-1 font-semibold text-gray-900">{selectedItem.payloadLoad || 'Not specified'}</p>
+                  </div>
+                </div>
+
                 <div className="mt-8 flex items-center gap-6 pt-6 border-t border-gray-100">
                   <div className="flex items-center gap-2 text-gray-500">
                     <Eye className="w-5 h-5" />
@@ -613,6 +633,36 @@ export default function Community() {
                     placeholder="Your name"
                     className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all outline-none"
                   />
+                </div>
+
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Vibration Frequency (Hz)</label>
+                    <input
+                      type="number"
+                      required
+                      min="0"
+                      step="0.1"
+                      value={vibrationFrequencyHz}
+                      onChange={(e) => setVibrationFrequencyHz(e.target.value)}
+                      placeholder="e.g., 80"
+                      className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Payload / Load (g)</label>
+                    <input
+                      type="number"
+                      required
+                      min="0"
+                      step="0.1"
+                      value={payloadLoadG}
+                      onChange={(e) => setPayloadLoadG(e.target.value)}
+                      placeholder="e.g., 120"
+                      className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all outline-none"
+                    />
+                  </div>
                 </div>
 
                 <div>
