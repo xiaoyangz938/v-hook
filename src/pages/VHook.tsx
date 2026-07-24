@@ -207,15 +207,15 @@ export default function VHook() {
                       }, 800);
                     }}
                     className={cn(
-                      'flex items-center gap-2 py-2 px-2.5 rounded-md text-[15px] leading-snug transition-colors',
-                      isRoot ? 'font-bold text-gray-800 text-base mb-2' : 'font-normal',
+                      'flex items-center gap-2.5 py-2.5 px-2.5 rounded-md text-[17px] leading-snug transition-colors',
+                      isRoot ? 'font-bold text-gray-800 text-lg mb-2' : 'font-normal',
                       isActive ? 'text-blue-600 bg-blue-50/60' : 'text-gray-500 hover:text-gray-900 hover:bg-gray-100/50'
                     )}
                   >
                     {!isRoot && (
                       <div
                         className={cn(
-                          'w-0 h-0 border-y-[4px] border-y-transparent border-l-[5px] transition-colors',
+                          'w-0 h-0 border-y-[5px] border-y-transparent border-l-[6px] transition-colors',
                           isActive ? 'border-l-blue-600' : 'border-l-gray-300'
                         )}
                       />
