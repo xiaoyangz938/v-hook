@@ -1,191 +1,261 @@
 # V-Hook
 
-*Converted from `uist26a-sub6123-i7.pdf` and adapted for web reading.*
+## Overview
 
-## Abstract
+**V-Hook** is a 3D-printed locomotion mechanism that turns vibration into directional motion through hook-shaped contact structures. Instead of adding motors, wheels, or complex control circuits to every moving object, V-Hook encodes motion behavior into the printed morphology itself.
 
-Vibration is a lightweight and widely available actuation source, but many vibration-driven locomotion systems still depend on specialized mechanisms, added electronics, or extensive empirical tuning. V-Hook proposes a morphology-driven alternative: encode motion behavior directly into 3D-printed hook structures fabricated with standard FDM printing.
+The system relies on asymmetric contact and stick-slip interaction between the hooks and the supporting surface. When a vibration source excites the object, the hook geometry biases friction and deformation, producing visible motion.
 
-By leveraging asymmetric contact and stick-slip interactions between hooks and the support surface, V-Hook turns a uniform vibration input into distinguishable motion outputs. The paper systematically studies how hook morphology, density, length, and vibration conditions influence motion accuracy, stability, and load-bearing performance, then derives a morphology-to-motion design space from those results.
+![Figure 1. V-Hook overview, design workflow, and example applications.](/media/images/docs/figures/figure-01-overview.png)
 
-![Figure 1. V-Hook morphologies, workflow, and applications.](/media/images/docs/figures/figure-01-overview.png)
+## Why V-Hook
 
-## Introduction
+Vibration is already present in many everyday contexts: phones, speakers, 3D printers, motors, tables, and handheld tools. It is lightweight, compact, and easy to trigger, but vibration-driven locomotion is often difficult to control without specialized mechanisms or careful tuning.
 
-Vibration is already common in mobile devices, interactive artifacts, tools, and small robotic systems. In HCI it is often used for feedback or notifications, but it also offers a compelling route for generating motion without wheels, joints, or more complex transmission mechanisms.
+V-Hook explores a different design strategy: use fabrication geometry as the control layer. The printed hooks become a reusable motion primitive that can be attached to objects, combined into modules, and shared through a design platform.
 
-The challenge is controllability. Existing approaches often rely on custom mechanical designs, extra control electronics, or extensive tuning, which makes them harder to reproduce, reuse, and integrate into everyday objects. V-Hook asks whether some of that control can be pushed upstream into fabrication itself.
+## Core Contributions
 
-The core idea is to use low-cost 3D printing to author motion structurally. Rather than adding more control layers after fabrication, V-Hook encodes directional behavior through hook-shaped morphologies that respond predictably under vibration.
+- A morphology-mediated locomotion mechanism based on 3D-printed hook structures.
+- A fabrication pipeline for producing hook geometries with standard FDM printing.
+- A parametric characterization of hook form, hook array configuration, hook length, vibration condition, contact surface, material, and payload.
+- A design tool and online community platform for generating, documenting, and sharing V-Hook designs.
+- Application prototypes showing how ambient or everyday vibration can become visible motion.
 
-## Contributions
+## Fabrication Pipeline
 
-- A fabrication-oriented motion primitive that encodes controllable vibration-driven motion through 3D-printed hook morphologies.
-- A systematic relationship between hook morphology, directional motion behavior, and the parameters that influence performance.
-- A design tool and online platform that support motion authoring, sharing, and reuse.
-- A set of application prototypes showing how the approach can support lightweight interactive objects and robotic systems.
+V-Hook is fabricated with a standard FDM printer. In the final prototype pipeline, the paper uses a **Prusa Mk3S+**, a **0.4 mm nozzle**, and **PolyMax PLA**. The hook geometry is formed by controlling suspended extrusion: filament is extruded while the printhead travels between support regions, and gravity shapes the filament into a curved hook.
 
-## Related Work
+![Figure 2. Fabrication pipeline for generating hook structures.](/media/images/docs/figures/figure-02-fabrication.png)
 
-### Vibration-Driven Locomotion
+The paper studies four basic hook morphologies:
 
-Prior work uses internal vibration motors, eccentric masses, piezoelectric elements, or external vibration platforms to create motion. These systems can be lightweight and easy to package, but they often support only a limited set of behaviors and can be difficult to control robustly.
+| Hook form | Main behavior | Downloads |
+| --- | --- | --- |
+| Full hook | Stable directional movement along the hook bend direction. | [G-code](/media/downloads/docs/full-hook/FormTestingPrototype_FullHook_Base48mmx48mm_Array6x6_L20mm.gcode) [3dm](/media/downloads/docs/full-hook/FormTestingPrototype_FullHook_Base48mmx48mm_Array6x6_L20mm.3dm) [Gh](/media/downloads/docs/full-hook/FormTestingPrototype_FullHook_Base48mmx48mm_Array6x6_L20mm.gh) |
+| Tilted hook | Directional movement with a more compliant load path. | [G-code](/media/downloads/docs/tilted-hook/FormTestingPrototype_TiltedHook_Base48mmx48mm_Array6x6_L20mm.gcode) [3dm](/media/downloads/docs/tilted-hook/FormTestingPrototype_TiltedHook_Base48mmx48mm_Array6x6_L20mm.3dm) [Gh](/media/downloads/docs/tilted-hook/FormTestingPrototype_TiltedHook_Base48mmx48mm_Array6x6_L20mm.gh) |
+| Half hook | Often moves opposite to the hook bend because of its asymmetric contact pattern. | [G-code](/media/downloads/docs/half-hook/FormTestingPrototype_HalfHook_Base48mmx48mm_Array6x6_L20mm.gcode) [3dm](/media/downloads/docs/half-hook/FormTestingPrototype_HalfHook_Base48mmx48mm_Array6x6_L20mm.3dm) [Gh](/media/downloads/docs/half-hook/FormTestingPrototype_HalfHook_Base48mmx48mm_Array6x6_L20mm.gh) |
+| Double hook | More spring-like deformation and a wider validated excitation window. | [G-code](/media/downloads/docs/double-hook/FormTestingPrototype_DoubleHook_Base48mmx48mm_Array6x6_L40mm.gcode) [3dm](/media/downloads/docs/double-hook/FormTestingPrototype_DoubleHook_Base48mmx48mm_Array6x6_L40mm.3dm) [Gh](/media/downloads/docs/double-hook/FormTestingPrototype_DoubleHook_Base48mmx48mm_Array6x6_L40mm.gh) |
 
-V-Hook takes a different route. Instead of increasing control complexity, it introduces predictable directional bias through fabrication and hook morphology itself.
+These hook forms can be further adjusted through hook length, density, array layout, support-wall placement, base shape, and module connection strategy.
 
-### Morphology and 3D Printing for Encoding Motion
+## Motion Principle
 
-Across HCI and robotics, morphology is increasingly treated as an active medium for shaping behavior rather than a passive shell around actuators. With digital fabrication, especially 3D printing, that idea becomes practical: behavior can be shaped more directly through form.
+V-Hook moves because vibration repeatedly changes how the hooks contact the surface. During each vibration cycle, hooks deform, stick, slip, and recover. Since the hooks are asymmetric, friction is not balanced across directions. This creates a net displacement over repeated cycles.
 
-V-Hook extends this direction by making contact morphology itself the primary encoding medium for motion behavior.
+![Figure 3. Motion principle of asymmetric contact and stick-slip locomotion.](/media/images/docs/figures/figure-03-motion-principle.png)
 
-### CAD Tools for Customizable Motion Design
+The important design idea is that motion is not controlled only by the vibration source. It is jointly shaped by:
 
-As motion behavior becomes tied to morphology, fabrication parameters, and modular composition, designers need tools that help them generate, compare, and reuse these mappings. V-Hook contributes a workflow that turns target motion, morphology parameters, and manufacturable structures into a usable design process.
+- **Vibration condition:** frequency, intensity, source type, and stability.
+- **Contact surface:** material, roughness, rigidity, and contamination such as water or sand.
+- **Load:** object mass, payload placement, and whether the hooks keep stable contact.
+- **Morphology:** hook form, length, stiffness, density, and base geometry.
 
-## V-Hook Overview
+These are the same conditions that users should describe when uploading community examples.
 
-### Fabrication Pipeline
+## Standard Prototype
 
-V-Hook is fabricated on a standard FDM printer, using a Prusa Mk3S+ with a 0.4 mm nozzle and PolyMax PLA as the primary material. By controlling extrusion amount and printhead travel speed during suspended extrusion, the filament deforms under gravity and forms a smooth hook geometry.
+The final paper uses a standard prototype as a baseline for characterization:
 
-From this process, the paper defines four fundamental hook morphologies:
+| Parameter | Baseline value |
+| --- | --- |
+| Hook form | Full hook |
+| Footprint | 48 mm x 48 mm |
+| Hook array | 10 x 10 |
+| Number of hooks | 100 |
+| Hook length | 15 mm |
+| Base thickness | 1.2 mm |
+| Module mass | 3.8 g |
 
-- Full hook
-- Tilted hook
-- Half hook
-- Double hook
+**Prototype files:** [G-code](/media/downloads/docs/standard-prototype/StandardPrototype_FullHook_Base48mmx48mm_Array10x10_L15mm.gcode) [3dm](/media/downloads/docs/standard-prototype/StandardPrototype_FullHook_Base48mmx48mm_Array10x10_L15mm.3dm) [Gh](/media/downloads/docs/standard-prototype/StandardPrototype_FullHook_Base48mmx48mm_Array10x10_L15mm.gh)
 
-These structures can be further parameterized by angle, spacing, support-wall placement, height, hook length, and density. That parameterization creates a much richer design space than a single fixed hook shape.
+The vibration platform was driven by an **SDVC-31 controller**. The output voltage was fixed at **90 V**, while the controller frequency was varied. The paper notes that the controller frequency does not necessarily equal the physical vibration frequency of the platform.
 
-![Figure 2. Hook types, fabrication, and motion under vibration.](/media/images/docs/figures/figure-02-motion-principle.png)
+![Figure 4. Experimental setup and measurement workflow.](/media/images/docs/figures/figure-04-experimental-setup.png)
 
-### Motion Principle
+## Evaluation Metrics
 
-Under vibration excitation, the hooks interact with the support surface through asymmetric friction and stick-slip effects, creating directional motion.
+The paper evaluates V-Hook through three practical metrics:
 
-- Tilted, full, and double hooks usually move in the same direction as their bend.
-- Half hooks tend to move in the opposite direction.
-- Double hooks behave more like springs and show stronger upward motion tendencies under vibration.
+| Metric | Meaning |
+| --- | --- |
+| Accuracy | How closely the module moves along the intended direction. |
+| Validated excitation window | The range of vibration inputs where motion remains reliable, with at least 90% mean accuracy. |
+| Maximum payload | The largest added mass under which the module maintains stable contact and still reaches at least 90% mean accuracy. |
 
-## Parametric Testing and Evaluation
+Each data point was measured from multiple independently printed samples and repeated trials. Trials with insufficient displacement or loss of contact were counted as failures for excitation-window and payload thresholds.
 
-### Experimental Setup
+## Basic Testing
 
-The paper evaluates V-Hook using a copper-coil vibration platform controlled by an SDVC-31 controller. Output voltage was fixed at 90 V during the main studies, while motion was explored by varying output frequency.
+The standard prototype showed a usable excitation range where motion accuracy stayed high. Accuracy did not simply improve with stronger or faster excitation; instead, performance depended on whether the vibration matched the morphology and contact condition.
 
-Motion accuracy was measured from start and end position, and load-bearing was evaluated by progressively adding weight. The baseline prototype used:
+![Figure 5. Basic testing results for the standard prototype.](/media/images/docs/figures/figure-05-basic-testing.png)
 
-- Full hook morphology
-- `10 x 10` density
-- 100 hooks
-- 20 mm hook length
-- 48 mm x 48 mm footprint
-- 1.2 mm base thickness
-- 4.6 g total mass
+A key result is the payload performance. The 15 mm module with a mass of about **3.8 g** carried up to **270 g**, corresponding to roughly a **71:1 payload-to-weight ratio**. Compression testing also showed that the printed hook structure could tolerate substantial vertical load before fully flattening.
 
-![Figure 3. Experimental setup and basic testing.](/media/images/docs/figures/figure-03-experimental-setup.png)
+## Morphological Parameters
 
-### Basic Findings
+### Hook Form
 
-The paper reports that motion accuracy first improves and then decreases as vibration frequency changes, meaning there is a usable frequency band where motion remains highly accurate. In some conditions, motion approached nearly straight travel.
+All four hook forms achieved at least 90% accuracy within their own validated excitation windows. The double hook showed the widest window, likely because its compliant spring-like structure allowed periodic deformation across a broader range of vibration inputs.
 
-Load-bearing decreases as payload increases, but the system remains surprisingly strong for its size. A tested module weighing only 3.8 g transported payloads up to 270 g, roughly a `71:1` payload-to-weight ratio. Compression tests also showed strong structural robustness.
+![Figure 6. Hook form comparison: full, tilted, half, and double hooks.](/media/images/docs/figures/figure-06-hook-form.png)
 
-### Effects of Morphology, Density, and Length
+The half hook tended to be less directionally stable because it could deform more freely. Tilted and double hooks showed lower maximum payloads under some conditions, which the paper attributes to their more compliant load paths and lower effective vertical stiffness.
 
-- Half hooks showed slightly lower motion accuracy than the other basic morphologies, likely because they deform more easily in multiple directions.
-- Double hooks exhibited stronger elasticity and more upward tendency because of their spring-like structure.
-- Increasing density improved load-bearing capacity, but narrowed the frequency range for high-accuracy motion and introduced more interference among hooks.
-- Increasing hook length improved motion accuracy up to a point, but excessive length reduced structural stiffness and sharply hurt performance.
+### Hook Array Configuration
 
-### Summary of Evaluation
+Increasing the number of hooks increases support area and can improve maximum payload. However, denser arrays can also narrow the validated excitation window because neighboring hooks interfere with one another through local contact and deformation.
 
-The studies show that V-Hook can produce tunable and predictable motion under simple vibration input. The trade-off is that motion accuracy, load-bearing, structural stability, and printability must be balanced together rather than optimized independently.
+![Figure 7. Hook array configuration and density effects.](/media/images/docs/figures/figure-07-array-configuration.png)
+
+This means density is not simply a "more is better" parameter. It should be selected according to the object weight, available vibration strength, and required motion reliability.
+
+### Hook Length
+
+Hook length has a non-monotonic effect. Short hooks may not deform enough to produce strong directional bias. Longer hooks can improve accuracy and payload up to a point, but excessive length reduces stiffness and causes structural instability.
+
+![Figure 8. Hook length effects on motion and payload.](/media/images/docs/figures/figure-08-hook-length.png)
+
+In the tested set, **15 mm hooks** achieved the maximum payload of **270 g**. At **40 mm**, hooks became too compliant and could collapse under their own weight, preventing reliable locomotion.
 
 ## Design Space
 
-![Figure 5. Design space.](/media/images/docs/figures/figure-05-design-space.png)
+V-Hook supports three major composition strategies: mixing morphologies on one base, changing the base to create 3D motion, and connecting multiple modules into larger motion systems.
 
-### Integrating Multiple Morphologies on a Single Base
+![Figure 9. V-Hook design space.](/media/images/docs/figures/figure-09-design-space.png)
 
-Different morphologies, densities, and lengths respond differently to vibration. The paper shows that multiple hook types can be fabricated on the same substrate, allowing one prototype to encode multiple motion responses in a single structure.
+### Multiple Morphologies on One Base
 
-### Modifying the Base: From 2D Motion to 3D Motion
+Different hook forms and densities can be placed on the same substrate. This allows one object to encode multiple motion responses rather than using a single uniform hook array.
 
-By changing the base rather than the hooks themselves, the prototype can shift its center of mass and expand from planar locomotion into rolling, rocking, and lifting behaviors. This extends V-Hook from surface motion to more volumetric motion expression.
+### From 2D to 3D Motion
 
-### Connecting Modules for Motion Composition
+Changing the base shape shifts mass distribution and contact geometry. The same hook principle can then support rolling, rocking, tilting, and lifting behaviors, not only planar sliding.
 
-V-Hook units can also be connected through hinges, adhesives, and other methods. This allows designers to build sequential, coupled, or competing motion behaviors from simpler modules, making the system a reusable compositional building block.
+### Connected Module Composition
 
-## Design Tool
+Modules can be connected with hinges, adhesives, or other connectors. By composing simpler units, designers can create sequential, coupled, or competing motion behaviors.
+
+## Environmental Conditions
+
+### Vibration Sources
+
+The final paper evaluates multiple vibration sources and classifies their outputs as sustained, intermittent, unstable, or unreliable.
+
+| Source | Result summary |
+| --- | --- |
+| Platform | Most controllable and repeatable for characterization. |
+| Motor | Can drive visible motion, but stability depends strongly on mounting and intensity. |
+| Tapping | Useful for playful and participatory interaction, but input is less continuous. |
+| Speaker | Can convert sound or music into motion when frequency and amplitude are suitable. |
+
+For documentation and community uploads, a useful vibration-condition description should include the source, approximate frequency or trigger pattern, intensity if known, and whether the excitation was continuous or intermittent.
+
+### Contact Surfaces
+
+The paper tests surfaces including glass, wood, acrylic, marble, sand, and water-covered surfaces.
+
+![Figure 10. V-Hook performance on different contact surfaces.](/media/images/docs/figures/figure-10-contact-surfaces.png)
+
+Rigid surfaces maintained more stable contact and higher accuracy. Smoother rigid surfaces generally enabled higher velocity. Sand and water-covered surfaces were more difficult because contact became unstable, although changes in hook length could partially compensate.
+
+### Material and Durability
+
+The paper compares PolyMax PLA and TPU. TPU provided greater flexibility and elastic recovery, but it also deformed more during vibration and made suspended bridge printing harder. Under the tested scale and conditions, PLA produced better directional accuracy and payload capacity because it better preserved the intended hook contact geometry.
+
+![Figure 11. Material comparison and durability results.](/media/images/docs/figures/figure-11-material.png)
+
+## Design Tool and Online Platform
 
 ### Software Tool
 
-The paper describes a low-barrier software tool built with Rhinoceros, Grasshopper, and Human UI. Users can select a base, specify the bottom surface, set object weight and hook type, and then work through a parametric design interface. The tool packages fabrication and motion knowledge into an accessible workflow and previews expected motion through animation.
+The design tool was built with **Rhinoceros**, **Grasshopper**, and **Human UI**. It helps users choose a base, define the contact surface, specify object weight, select hook type, and preview expected motion.
 
-![Figure 6. Software design tool.](/media/images/docs/figures/figure-06-design-tool.png)
+![Figure 12. Software design tool workflow.](/media/images/docs/figures/figure-12-design-tool.png)
+
+The tool translates experimental findings into a practical design workflow. Instead of asking users to manually tune every print, it guides them through morphology and fabrication choices.
 
 ### Online Platform
 
-The paper also presents an online platform for sharing V-Hook design knowledge. The website treats code not just as fabrication instructions, but as an encoding of motion behavior. Users can browse morphology settings, motion patterns, and application examples, then adapt designs by modifying or recombining them.
+The online platform supports sharing V-Hook designs as community knowledge. Each shared design should document not only geometry, but also the conditions that made the motion work.
 
-![Figure 7. Online platform.](/media/images/docs/figures/figure-07-online-platform.png)
+![Figure 13. Online platform for browsing and sharing V-Hook designs.](/media/images/docs/figures/figure-13-online-platform.png)
+
+For the current website, the most useful upload fields are:
+
+| Field | What to describe |
+| --- | --- |
+| Vibration condition | Source, frequency or trigger pattern, intensity, and whether vibration is continuous. |
+| Contact surface | Surface material, roughness, rigidity, and any special condition such as water, sand, or fabric. |
+| Load | Object weight, carried payload, placement of the payload, and whether contact stayed stable. |
+
+These three fields map directly to the main practical variables found in the paper.
 
 ## Applications
 
-### Turning Everyday Vibration into Visible Motion
+### Everyday Vibration
 
-The paper shows V-Hook attached to:
+V-Hook can turn existing vibration into visible motion. The paper demonstrates examples using 3D printer vibration, speaker vibration, and phone vibration.
 
-- 3D-printed prototypes, where printer vibration can animate fresh prints
-- Speakers, where audio vibration produces rhythmic movement
-- Phone cases, where vibration becomes spatial behavior such as moving or rotating the phone
+![Figure 14. Everyday vibration applications.](/media/images/docs/figures/figure-14-everyday-vibration.png)
 
-![Figure 8. Everyday vibration applications.](/media/images/docs/figures/figure-08-everyday-vibration.png)
+These examples show how motion can be produced without adding a dedicated locomotion mechanism to each object. The vibration source can remain external or already embedded in the environment.
 
 ### Playful and Participatory Motion Systems
 
-Examples include:
+**V-Lego** uses LEGO-compatible parts with V-Hook structures. Children can assemble moving objects and trigger motion through tapping or a motor.
 
-- `V-Lego`, which lets children create moving LEGO-compatible assemblies
-- `V-Curling`, where changes in surface friction affect movement and collision behavior
+![Figure 15. V-Lego components and motion modes.](/media/images/docs/figures/figure-15-v-lego.png)
 
-![Figure 9. V-Lego.](/media/images/docs/figures/figure-09-v-lego.png)
+**V-Curling** explores motion as a game interaction. Changing surface friction through sweeping affects direction, speed, and collisions.
 
-![Figure 10. V-Curling.](/media/images/docs/figures/figure-10-v-curling.png)
+![Figure 16. V-Curling interaction prototype.](/media/images/docs/figures/figure-16-v-curling.png)
 
-### Attach-On Motion Carrier
+### Attach-On Motion
 
-V-Hook can be added onto everyday objects such as monitoring cameras or shared documents so they can shift, rotate, or reposition across a surface.
+V-Hook structures can be attached to everyday objects so they can shift or rotate on a surface. The paper discusses examples such as monitoring cameras and shared documents.
 
-![Figure 11. Attach-on motion carrier.](/media/images/docs/figures/figure-11-attach-on-motion.png)
+![Figure 17. Attach-on motion examples.](/media/images/docs/figures/figure-17-attach-on-motion.png)
 
 ### Lightweight V-Robot
 
-The paper presents a lightweight robot integrating an ESP32 Bluetooth board and servo motor into a V-Hook structure. Example scenarios include agricultural motion and seeding, as well as small household transport and cleaning tasks.
+The paper also presents **V-Robot**, which integrates an ESP32 Bluetooth control board and a servo motor with a V-Hook structure. In agricultural examples, low vibration supports guided movement and stronger vibration can help release carried seeds or fertilizer. In household examples, the robot can carry light objects and sweep tabletop debris.
 
-![Figure 12. Lightweight V-Robot.](/media/images/docs/figures/figure-12-v-robot.png)
+![Figure 18. Lightweight V-Robot applications.](/media/images/docs/figures/figure-18-v-robot.png)
 
-## Discussion and Future Work
+## Design Guidance
 
-The authors frame morphology as a primary design variable rather than a passive mechanical outcome. They note that the current design space still focuses mostly on macro-level parameters and that finer-grained morphology-to-motion mappings remain to be developed.
+Use these rules of thumb when designing or documenting a V-Hook prototype:
 
-The paper also discusses:
+| Design decision | Practical guidance |
+| --- | --- |
+| Need higher payload | Increase support area or hook count, but retest the excitation window. |
+| Need more reliable direction | Start with full hooks and rigid surfaces before exploring more compliant forms. |
+| Need broader vibration tolerance | Consider double hooks, while checking payload limitations. |
+| Need faster or smoother motion | Test smoother rigid surfaces and adjust vibration condition gradually. |
+| Motion fails on sand or water | Try changing hook length, reducing payload, or moving to a more stable contact surface. |
+| User cannot measure precisely | Record qualitative descriptions of vibration, contact surface, and load instead of forcing exact numbers. |
 
-- The role of PLA in balancing stiffness and elasticity
-- Trade-offs among accuracy, stability, and load-bearing
-- Boundaries imposed by vibration intensity and operating conditions
-- Opportunities for richer dynamic metrics, such as speed, trajectory stability, jump height, and recovery behavior
+## Limitations and Future Work
+
+V-Hook is not intended to replace precise motorized locomotion. It is better suited to lightweight objects, playful interaction, ambient motion, and scenarios where the vibration source can be simple or external.
+
+The paper identifies several future directions:
+
+- More detailed morphology-to-motion models.
+- Richer motion metrics such as speed, trajectory stability, jump height, and recovery behavior.
+- Better design support for mixed surfaces and changing environmental conditions.
+- More integrated robotic systems that combine V-Hook morphology with active sensing or control.
 
 ## Conclusion
 
-V-Hook reframes vibration-driven locomotion as a morphology design problem. Instead of depending on complex control systems, it encodes behavior into 3D-printed hook structures that can be fabricated with accessible tools, parameterized systematically, and reused through software and online sharing.
+V-Hook reframes vibration-driven locomotion as a fabrication and morphology design problem. By encoding motion into printed hook structures, it makes vibration-driven movement easier to prototype, share, and integrate into interactive objects.
 
-That shift makes motion design lighter-weight, more reproducible, and easier to integrate into interactive objects, prototypes, and compact robotic systems.
+For this website, the key documentation goal is to help users understand not only what geometry was printed, but also under what **vibration condition**, **contact surface**, and **load** the motion was observed.
 
-## Source Files
+## Source
 
-- Original PDF: `uist26a-sub6123-i7.pdf`
-- Raw extracted text: `data/docs/uist26a-sub6123-i7-extracted.txt`
+- Final manuscript source: `UIST2026___V_Hook__final.zip`
+- Earlier extracted PDF reference: `uist26a-sub6123-i7.pdf`

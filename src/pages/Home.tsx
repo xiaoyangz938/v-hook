@@ -29,7 +29,7 @@ export default function Home() {
           className="text-xl md:text-2xl lg:text-3xl text-white mb-12 font-normal leading-relaxed mx-auto drop-shadow-md whitespace-nowrap"
           style={{ fontFamily: '"Times New Roman", Times, serif' }}
         >
-          Encoding Controllable Vibration-Driven Locomotion with 3D-Printed Hook Morphologies
+          Morphology-Mediated Vibration-Driven Locomotion through 3D-Printed Hook Structures
         </p>
 
         <button
