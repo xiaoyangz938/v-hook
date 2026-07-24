@@ -97,6 +97,15 @@ export default function VHook() {
   const [mainWidth, setMainWidth] = useState(1080);
   const isClickScrolling = useRef(false);
   const headings = extractHeadings(markdownContent);
+  const activeHeadingIndex = Math.max(
+    headings.findIndex((heading) => heading.id === activeId),
+    0
+  );
+  const activeSectionIndex = headings
+    .slice(0, activeHeadingIndex + 1)
+    .map((heading, index) => ({ heading, index }))
+    .reverse()
+    .find(({ heading }) => heading.level <= 2)?.index ?? 0;
 
   useEffect(() => {
     fetch('/api/docs/v-hook')
@@ -169,6 +178,14 @@ export default function VHook() {
             {headings.map((heading, idx) => {
               const isActive = activeId === heading.id;
               const isRoot = heading.level === 1;
+              const parentSectionIndex = headings
+                .slice(0, idx + 1)
+                .map((entry, index) => ({ entry, index }))
+                .reverse()
+                .find(({ entry }) => entry.level <= 2)?.index ?? idx;
+              const isVisible = heading.level <= 2 || parentSectionIndex === activeSectionIndex;
+
+              if (!isVisible) return null;
 
               return (
                 <li key={idx} style={{ paddingLeft: `${(heading.level - 1) * 1}rem` }}>
