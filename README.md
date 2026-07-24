@@ -1,104 +1,167 @@
 # V-Hook
 
-V-Hook is a React + Express website with:
-- a homepage
-- a documentation page
-- a community page with upload and delete support
-- backend file storage for images and downloadable assets
+V-Hook is an open-source website for presenting and sharing work around
+**Morphology-Mediated Vibration-Driven Locomotion through 3D-Printed Hook Structures**.
 
-## Local Run
+The site combines a paper-style documentation page, a community gallery, and
+administrator-controlled uploads for V-Hook examples and fabrication files.
 
-Prerequisite: Node.js 20+
+Live site: [https://v-hook.onrender.com/](https://v-hook.onrender.com/)
 
-1. Install dependencies:
-   `npm install`
-2. Build the site:
-   `npm run build`
-3. Start the server:
-   `npm start`
-4. Open:
-   `http://127.0.0.1:3000`
+## Features
 
-## Stable Local Start On Windows
+- Paper-inspired documentation page for the V-Hook project.
+- Community gallery with image previews and downloadable fabrication assets.
+- Upload form for V-Hook examples, including vibration condition, contact surface, and load descriptions.
+- Local-first storage mode for small deployments and development.
+- Optional Supabase-backed storage for public deployments.
+- Render deployment configuration through `render.yaml`.
+- Administrator-only upload and delete controls for public websites.
 
-If you want the local server to auto-restart after crashes:
+## Tech Stack
 
-- Start: [start-vhook-stable.bat](D:\Augusta\Desktop\hook\v-hook-website (1)\start-vhook-stable.bat)
-- Stop: [stop-vhook-stable.bat](D:\Augusta\Desktop\hook\v-hook-website (1)\stop-vhook-stable.bat)
+- React 19
+- TypeScript
+- Vite
+- Tailwind CSS
+- Express
+- Supabase, optional for cloud persistence
 
-Logs are written to:
-- [server.log](D:\Augusta\Desktop\hook\v-hook-website (1)\server.log)
-- [server.err](D:\Augusta\Desktop\hook\v-hook-website (1)\server.err)
+## Repository Structure
 
-## Deploy For Sharing
+```text
+.
+|-- data/
+|   |-- community-items.json      # Seed community gallery entries
+|   `-- docs/v-hook.md            # Documentation content shown on the Docs page
+|-- server/
+|   |-- index.mjs                 # Production Express server
+|   `-- communityStore.mjs        # Local/Supabase community data adapter
+|-- src/
+|   |-- pages/                    # Homepage, docs, upload, and community pages
+|   `-- components/               # Shared React UI components
+|-- storage/
+|   |-- images/                   # Site and community images
+|   `-- downloads/                # Community downloadable files
+|-- supabase/schema.sql           # Optional Supabase table schema
+|-- render.yaml                   # Render deployment configuration
+`-- README.md
+```
 
-GitHub is the right place to host the code, but not the running website by itself. Because V-Hook has a Node backend and community uploads, it should be deployed to a platform such as Render or Railway.
+## Local Development
 
-### Recommended Setup
+Use Node.js 20 or newer.
 
-1. Create a GitHub repository
-2. Push this project to GitHub
-3. Connect the repo to Render
-4. Deploy using the included [render.yaml](D:\Augusta\Desktop\hook\v-hook-website (1)\render.yaml)
+Install dependencies:
 
-[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/xiaoyangz938/v-hook)
+```bash
+npm install
+```
 
-### Why This Setup Works
+Run the backend API on port `3001`:
 
-- `npm start` runs the Express server from [server/index.mjs](D:\Augusta\Desktop\hook\v-hook-website (1)\server\index.mjs)
-- the frontend is served from the built `dist` folder
-- community data can run in two modes:
-  - local file mode for local development
-  - Supabase mode for free cloud persistence
+```bash
+PORT=3001 npm start
+```
 
-### Free Deployment With Supabase
+In another terminal, run the Vite frontend:
 
-For a free public deployment, use:
+```bash
+npm run dev
+```
 
-- Render free web service
-- Supabase free database and storage bucket
+Open [http://127.0.0.1:3000/](http://127.0.0.1:3000/).
 
-The server will automatically switch to Supabase when these environment variables are set:
+For a production-style local run:
 
-- `SUPABASE_URL`
-- `SUPABASE_SERVICE_ROLE_KEY`
-- `SUPABASE_STORAGE_BUCKET`
+```bash
+npm run build
+npm start
+```
 
-Create the `community_items` table with:
+The production server serves the built frontend from `dist/` and exposes the
+API under `/api`.
 
-- [supabase/schema.sql](D:\Augusta\Desktop\hook\v-hook-website (1)\supabase\schema.sql)
+## Environment Variables
 
-Then create a public Storage bucket, usually named `community-assets`.
+Copy `.env.example` to `.env` for local configuration when needed.
 
-#### Supabase Setup Steps
+| Variable | Required | Description |
+| --- | --- | --- |
+| `PORT` | No | Express server port. Defaults to `3000`. Use `3001` when running with Vite dev proxy. |
+| `VHOOK_RUNTIME_ROOT` | No | Runtime data root. Defaults to the repository root. Useful for persistent disks on Render. |
+| `VHOOK_ENABLE_PUBLIC_UPLOADS` | No | Set to `true` to allow administrator uploads and deletes. Defaults to disabled. |
+| `VHOOK_ADMIN_PASSWORD` | Recommended for uploads | Password required for administrator upload/delete actions. |
+| `SUPABASE_URL` | No | Enables Supabase mode when used with `SUPABASE_SERVICE_ROLE_KEY`. |
+| `SUPABASE_SERVICE_ROLE_KEY` | No | Supabase service role key for server-side database and storage access. Keep private. |
+| `SUPABASE_STORAGE_BUCKET` | No | Supabase Storage bucket name. Defaults to `community-assets`. |
+| `FFMPEG_PATH` | No | Optional path to FFmpeg for recording transcoding. |
+| `GEMINI_API_KEY` | No | Optional key exposed to Vite if related AI features are enabled. |
 
-1. Create a new Supabase project
-2. Open `SQL Editor`
-3. Run [supabase/schema.sql](D:\Augusta\Desktop\hook\v-hook-website (1)\supabase\schema.sql)
-4. Open `Storage`
-5. Create a bucket named `community-assets`
-6. Mark the bucket as `Public`
-7. In `Project Settings -> API`, copy:
-   - `Project URL`
-   - `service_role` key
-8. In Render, add:
-   - `SUPABASE_URL`
-   - `SUPABASE_SERVICE_ROLE_KEY`
-   - `SUPABASE_STORAGE_BUCKET=community-assets`
+## Community Data and Storage
 
-Once those values are present, V-Hook switches from local file mode to Supabase mode automatically.
+V-Hook supports two storage modes.
 
-### Public Site Safety
+Local mode is the default. Community data is read from `data/community-items.json`,
+and uploaded assets are stored under `storage/`. This is useful for development
+and small local demonstrations.
 
-The public site keeps uploads disabled by default through:
+Supabase mode is enabled automatically when both `SUPABASE_URL` and
+`SUPABASE_SERVICE_ROLE_KEY` are set. In this mode, community rows are stored in
+the `community_items` table and uploaded assets are stored in the configured
+Supabase Storage bucket.
 
-- `VHOOK_ENABLE_PUBLIC_UPLOADS=false`
+To initialize Supabase:
 
-That keeps the open-source site publicly viewable while preventing strangers from changing community data until you intentionally turn uploads on later.
+1. Create a Supabase project.
+2. Run `supabase/schema.sql` in the Supabase SQL Editor.
+3. Create a public Storage bucket, for example `community-assets`.
+4. Add `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and `SUPABASE_STORAGE_BUCKET`
+   to the deployment environment.
 
-If you want uploads and deletions to be visible only to you as the administrator:
+## Deployment
 
-- set `VHOOK_ENABLE_PUBLIC_UPLOADS=true`
-- set `VHOOK_ADMIN_PASSWORD` to a private password
+The repository includes `render.yaml` for Render.
 
-On the public site, visitors will still only be able to browse. Only someone who knows the admin password will see working upload and delete actions after logging in.
+Basic Render setup:
+
+1. Connect this GitHub repository to Render.
+2. Use the included `render.yaml`.
+3. Keep `NODE_VERSION=20`.
+4. Keep `VHOOK_ENABLE_PUBLIC_UPLOADS=false` for a public read-only showcase.
+5. Add Supabase variables only if cloud persistence is needed.
+
+If automatic deploys are disabled, use Render's **Manual Deploy** action after
+pushing changes to GitHub.
+
+## Upload Safety
+
+Public upload and delete routes are disabled unless:
+
+- `VHOOK_ENABLE_PUBLIC_UPLOADS=true`
+- `VHOOK_ADMIN_PASSWORD` is configured
+- the request includes the correct administrator password
+
+This keeps the public site browseable while preventing anonymous visitors from
+changing community data.
+
+## Maintaining Site Content
+
+- Update the Docs page by editing `data/docs/v-hook.md`.
+- Update seeded community examples in `data/community-items.json`.
+- Store documentation figures under `storage/images/docs/figures/`.
+- Store community images under `storage/images/uploaded/community/`.
+- Store downloadable community assets under `storage/downloads/community/`.
+
+## Scripts
+
+```bash
+npm run dev       # Start Vite dev server
+npm run build     # Build the frontend
+npm start         # Start the Express production server
+npm run lint      # Type-check with TypeScript
+```
+
+## License
+
+This project is released under the [MIT License](LICENSE).
