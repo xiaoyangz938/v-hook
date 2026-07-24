@@ -37,7 +37,7 @@ const extractHeadings = (md: string) => {
 };
 
 const ResizableImage = ({ src, alt, fullWidth = false }: { src: string; alt: string; fullWidth?: boolean }) => {
-  const [width, setWidth] = useState(450);
+  const [width, setWidth] = useState(fullWidth ? 960 : 720);
 
   const handleDragStart = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -45,8 +45,8 @@ const ResizableImage = ({ src, alt, fullWidth = false }: { src: string; alt: str
     const startWidth = width;
 
     const handleMouseMove = (moveEvent: MouseEvent) => {
-      const newWidth = startWidth + (startX - moveEvent.clientX);
-      setWidth(Math.max(200, Math.min(newWidth, 1000)));
+      const newWidth = startWidth + (moveEvent.clientX - startX);
+      setWidth(Math.max(320, Math.min(newWidth, fullWidth ? 1200 : 900)));
     };
 
     const handleMouseUp = () => {
@@ -60,31 +60,31 @@ const ResizableImage = ({ src, alt, fullWidth = false }: { src: string; alt: str
 
   if (fullWidth) {
     return (
-      <figure className="not-prose my-8 w-full">
-        <div className="rounded-xl overflow-hidden border border-gray-200 shadow-sm bg-gray-50 relative">
-          <img src={src} alt={alt} className="w-full h-auto object-cover" />
+      <figure className="not-prose my-12 w-full">
+        <div className="overflow-hidden rounded-lg border border-gray-200 bg-gray-50 shadow-sm">
+          <img src={src} alt={alt} className="w-full h-auto object-contain" />
         </div>
-        {alt && <figcaption className="text-center text-sm text-gray-500 mt-3 font-medium">{alt}</figcaption>}
+        {alt && <figcaption className="mx-auto mt-3 max-w-3xl text-center text-sm leading-6 text-gray-500">{alt}</figcaption>}
       </figure>
     );
   }
 
   return (
     <figure
-      style={{ width: `${width}px` }}
-      className="float-right ml-10 mb-8 relative group not-prose clear-right mt-2"
+      style={{ maxWidth: `${width}px` }}
+      className="not-prose group relative mx-auto my-10 w-full"
     >
-      <div className="rounded-xl overflow-hidden border border-gray-200 shadow-sm bg-gray-50 relative">
-        <img src={src} alt={alt} className="w-full h-auto object-cover pointer-events-none select-none" />
+      <div className="relative overflow-hidden rounded-lg border border-gray-200 bg-gray-50 shadow-sm">
+        <img src={src} alt={alt} className="h-auto w-full object-contain pointer-events-none select-none" />
       </div>
-      {alt && <figcaption className="text-center text-sm text-gray-500 mt-3 font-medium">{alt}</figcaption>}
+      {alt && <figcaption className="mx-auto mt-3 max-w-2xl text-center text-sm leading-6 text-gray-500">{alt}</figcaption>}
 
       <div
         onMouseDown={handleDragStart}
-        className="absolute -bottom-3 -left-3 w-8 h-8 bg-white border border-gray-300 rounded-full shadow-lg cursor-sw-resize flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all z-10 hover:bg-blue-50 hover:border-blue-400 hover:scale-110"
+        className="absolute -bottom-3 right-3 z-10 flex h-7 w-7 cursor-ew-resize items-center justify-center rounded-full border border-gray-300 bg-white shadow-lg opacity-0 transition-all hover:scale-110 hover:border-blue-400 hover:bg-blue-50 group-hover:opacity-100"
         title="Drag to resize"
       >
-        <div className="w-2.5 h-2.5 rounded-full bg-gray-400" />
+        <div className="h-2 w-2 rounded-full bg-gray-400" />
       </div>
     </figure>
   );
@@ -94,7 +94,7 @@ export default function VHook() {
   const [markdownContent, setMarkdownContent] = useState('# V-Hook\n\nLoading documentation...');
   const [activeId, setActiveId] = useState('');
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
-  const [mainWidth, setMainWidth] = useState(1024);
+  const [mainWidth, setMainWidth] = useState(1080);
   const isClickScrolling = useRef(false);
   const headings = extractHeadings(markdownContent);
 
@@ -147,7 +147,7 @@ export default function VHook() {
 
       <aside
         className={cn(
-          'bg-[#f8f9fa] border-r border-gray-200 h-[calc(100vh-3.5rem)] sticky top-14 overflow-y-auto shrink-0 transition-all duration-300 z-40 group/sidebar',
+          'bg-[#f8f9fa] border-r border-gray-200 h-[calc(100vh-3.5rem)] sticky top-14 overflow-y-auto shrink-0 transition-all duration-300 z-40 group/sidebar [font-family:ui-sans-serif,system-ui,sans-serif]',
           isSidebarOpen ? 'w-64 opacity-100' : 'w-0 opacity-0 overflow-hidden border-r-0'
         )}
       >
@@ -214,7 +214,7 @@ export default function VHook() {
 
       <main
         style={{ maxWidth: `${mainWidth}px` }}
-        className="flex-1 mx-auto w-full p-8 md:p-16 lg:p-24 relative transition-[max-width] duration-300"
+        className="relative mx-auto w-full flex-1 px-6 py-10 transition-[max-width] duration-300 md:px-12 md:py-14 lg:px-20 lg:py-16"
       >
         <div
           onMouseDown={(e) => {
@@ -224,7 +224,7 @@ export default function VHook() {
 
             const handleMouseMove = (moveEvent: MouseEvent) => {
               const deltaX = startX - moveEvent.clientX;
-              setMainWidth(Math.max(600, Math.min(startWidth + deltaX * 2, 2400)));
+              setMainWidth(Math.max(760, Math.min(startWidth + deltaX * 2, 1320)));
             };
 
             const handleMouseUp = () => {
@@ -235,7 +235,7 @@ export default function VHook() {
             document.addEventListener('mousemove', handleMouseMove);
             document.addEventListener('mouseup', handleMouseUp);
           }}
-          className="absolute top-0 left-0 w-4 h-full cursor-col-resize hover:bg-blue-500/10 transition-colors z-10 flex items-center justify-center group"
+          className="absolute left-0 top-0 z-10 hidden h-full w-4 cursor-col-resize items-center justify-center transition-colors hover:bg-blue-500/10 md:flex group"
           title="Drag to resize text area"
         >
           <div className="w-1 h-12 bg-gray-300 rounded-full group-hover:bg-blue-400 transition-colors" />
@@ -249,7 +249,7 @@ export default function VHook() {
 
             const handleMouseMove = (moveEvent: MouseEvent) => {
               const deltaX = moveEvent.clientX - startX;
-              setMainWidth(Math.max(600, Math.min(startWidth + deltaX * 2, 2400)));
+              setMainWidth(Math.max(760, Math.min(startWidth + deltaX * 2, 1320)));
             };
 
             const handleMouseUp = () => {
@@ -260,7 +260,7 @@ export default function VHook() {
             document.addEventListener('mousemove', handleMouseMove);
             document.addEventListener('mouseup', handleMouseUp);
           }}
-          className="absolute top-0 right-0 w-4 h-full cursor-col-resize hover:bg-blue-500/10 transition-colors z-10 flex items-center justify-center group"
+          className="absolute right-0 top-0 z-10 hidden h-full w-4 cursor-col-resize items-center justify-center transition-colors hover:bg-blue-500/10 md:flex group"
           title="Drag to resize text area"
         >
           <div className="w-1 h-12 bg-gray-300 rounded-full group-hover:bg-blue-400 transition-colors" />
@@ -270,7 +270,7 @@ export default function VHook() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
-          className="prose prose-slate max-w-none prose-headings:font-serif prose-headings:tracking-tight prose-a:text-blue-600 hover:prose-a:text-blue-500 prose-h1:text-5xl prose-h1:mb-12 prose-h2:text-4xl prose-h2:mt-16 prose-h2:mb-8 prose-h2:pb-4 prose-h2:border-b prose-h2:border-gray-100 prose-h3:text-3xl prose-h3:mt-12 prose-h3:mb-6 prose-h4:text-xl prose-h4:mt-8 prose-h4:mb-4 prose-p:text-gray-600 prose-p:font-light prose-p:leading-relaxed prose-p:text-lg"
+          className="prose prose-slate mx-auto max-w-[860px] [font-family:ui-sans-serif,system-ui,sans-serif] prose-a:text-blue-600 hover:prose-a:text-blue-500 prose-headings:scroll-mt-24 prose-headings:font-semibold prose-headings:tracking-normal prose-h1:mb-5 prose-h1:text-4xl prose-h1:leading-tight prose-h1:text-gray-950 md:prose-h1:text-5xl prose-h2:mt-16 prose-h2:border-b prose-h2:border-gray-200 prose-h2:pb-3 prose-h2:text-3xl prose-h2:leading-tight prose-h2:text-gray-950 prose-h3:mt-10 prose-h3:text-2xl prose-h3:leading-snug prose-h3:text-gray-900 prose-h4:mt-8 prose-h4:text-lg prose-p:my-5 prose-p:text-[17px] prose-p:font-normal prose-p:leading-8 prose-p:text-gray-600 prose-li:text-[16px] prose-li:leading-7 prose-li:my-1.5 prose-ul:my-6 prose-ol:my-6 prose-strong:font-semibold prose-strong:text-gray-900 prose-em:text-gray-500 prose-em:not-italic prose-blockquote:border-l-blue-500 prose-blockquote:bg-blue-50/60 prose-blockquote:px-5 prose-blockquote:py-3 prose-blockquote:not-italic"
         >
           <ReactMarkdown
             remarkPlugins={[remarkGfm]}
@@ -279,14 +279,43 @@ export default function VHook() {
               p({ node, children, ...props }: any) {
                 const hasImage = node?.children?.some((child: any) => child.tagName === 'img');
                 if (hasImage) {
-                  return <div className="clear-none" {...props}>{children}</div>;
+                  return <div className="clear-both" {...props}>{children}</div>;
                 }
                 return <p {...props}>{children}</p>;
               },
+              table({ children, ...props }: any) {
+                return (
+                  <div className="not-prose my-8 overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
+                    <div className="overflow-x-auto">
+                      <table className="w-full border-collapse text-left text-[15px] leading-6" {...props}>
+                        {children}
+                      </table>
+                    </div>
+                  </div>
+                );
+              },
+              th({ children, ...props }: any) {
+                return (
+                  <th className="border-b border-gray-200 bg-gray-50 px-4 py-3 font-semibold text-gray-900" {...props}>
+                    {children}
+                  </th>
+                );
+              },
+              td({ children, ...props }: any) {
+                return (
+                  <td className="border-b border-gray-100 px-4 py-3 align-top text-gray-600 last:border-b-0" {...props}>
+                    {children}
+                  </td>
+                );
+              },
               img({ alt, src }: any) {
                 const imageSrc = src || '';
-                const isDesignSpaceFigure = imageSrc.includes('figure-05-design-space');
-                return <ResizableImage src={imageSrc} alt={alt || ''} fullWidth={isDesignSpaceFigure} />;
+                const isWideFigure =
+                  imageSrc.includes('figure-01-overview') ||
+                  imageSrc.includes('figure-09-design-space') ||
+                  imageSrc.includes('figure-12-design-tool') ||
+                  imageSrc.includes('figure-18-v-robot');
+                return <ResizableImage src={imageSrc} alt={alt || ''} fullWidth={isWideFigure} />;
               },
             }}
           >
