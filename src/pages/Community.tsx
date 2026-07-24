@@ -41,6 +41,25 @@ function readStoredCommunityItems() {
   }
 }
 
+function getInitialCommunityItems() {
+  const storedItems = readStoredCommunityItems();
+  if (!storedItems) return seedItems;
+
+  const storedById = new Map(storedItems.map((item) => [item.id, item]));
+  const seedIds = new Set(seedItems.map((item) => item.id));
+  const refreshedSeedItems = seedItems.map((seedItem) => {
+    const storedItem = storedById.get(seedItem.id);
+    return {
+      ...seedItem,
+      isLiked: storedItem?.isLiked,
+      lastOpenedAt: storedItem?.lastOpenedAt,
+    };
+  });
+
+  const userCreatedItems = storedItems.filter((item) => item.isUserCreated || !seedIds.has(item.id));
+  return [...userCreatedItems, ...refreshedSeedItems];
+}
+
 function fileToDataUrl(file: File) {
   return new Promise<string>((resolve, reject) => {
     const reader = new FileReader();
@@ -82,7 +101,7 @@ export default function Community() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
-    setItems((readStoredCommunityItems() || seedItems).sort((a, b) => b.id - a.id));
+    setItems(getInitialCommunityItems().sort((a, b) => b.id - a.id));
     setHasLoadedItems(true);
   }, []);
 
