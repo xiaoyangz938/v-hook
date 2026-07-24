@@ -147,7 +147,7 @@ export default function VHook() {
 
       <aside
         className={cn(
-          'bg-[#f8f9fa] border-r border-gray-200 h-[calc(100vh-3.5rem)] sticky top-14 overflow-y-auto shrink-0 transition-all duration-300 z-40 group/sidebar [font-family:ui-sans-serif,system-ui,sans-serif]',
+          'bg-[#f8f9fa] border-r border-gray-200 h-[calc(100vh-3.5rem)] sticky top-14 overflow-y-auto shrink-0 transition-all duration-300 z-40 group/sidebar',
           isSidebarOpen ? 'w-64 opacity-100' : 'w-0 opacity-0 overflow-hidden border-r-0'
         )}
       >
@@ -270,7 +270,7 @@ export default function VHook() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
-          className="prose prose-slate mx-auto max-w-[860px] [font-family:ui-sans-serif,system-ui,sans-serif] prose-a:text-blue-600 hover:prose-a:text-blue-500 prose-headings:scroll-mt-24 prose-headings:font-semibold prose-headings:tracking-normal prose-h1:mb-5 prose-h1:text-4xl prose-h1:leading-tight prose-h1:text-gray-950 md:prose-h1:text-5xl prose-h2:mt-16 prose-h2:border-b prose-h2:border-gray-200 prose-h2:pb-3 prose-h2:text-3xl prose-h2:leading-tight prose-h2:text-gray-950 prose-h3:mt-10 prose-h3:text-2xl prose-h3:leading-snug prose-h3:text-gray-900 prose-h4:mt-8 prose-h4:text-lg prose-p:my-5 prose-p:text-[17px] prose-p:font-normal prose-p:leading-8 prose-p:text-gray-600 prose-li:text-[16px] prose-li:leading-7 prose-li:my-1.5 prose-ul:my-6 prose-ol:my-6 prose-strong:font-semibold prose-strong:text-gray-900 prose-em:text-gray-500 prose-em:not-italic prose-blockquote:border-l-blue-500 prose-blockquote:bg-blue-50/60 prose-blockquote:px-5 prose-blockquote:py-3 prose-blockquote:not-italic"
+          className="prose prose-slate mx-auto max-w-[900px] prose-a:text-blue-600 hover:prose-a:text-blue-500 prose-headings:scroll-mt-24 prose-headings:font-serif prose-headings:font-bold prose-headings:tracking-normal prose-h1:mb-16 prose-h1:text-6xl prose-h1:leading-none prose-h1:text-black md:prose-h1:text-7xl lg:prose-h1:text-8xl prose-h2:mt-20 prose-h2:border-0 prose-h2:pb-0 prose-h2:text-5xl prose-h2:leading-tight prose-h2:text-black prose-h3:mt-12 prose-h3:text-3xl prose-h3:leading-snug prose-h3:text-black prose-h4:mt-8 prose-h4:text-2xl prose-p:my-6 prose-p:text-[24px] prose-p:font-light prose-p:leading-[1.45] prose-p:text-gray-800 prose-li:text-[21px] prose-li:font-light prose-li:leading-8 prose-li:my-1.5 prose-ul:my-7 prose-ol:my-7 prose-strong:font-bold prose-strong:text-black prose-em:text-gray-600 prose-em:not-italic prose-blockquote:border-l-blue-500 prose-blockquote:bg-blue-50/60 prose-blockquote:px-5 prose-blockquote:py-3 prose-blockquote:not-italic"
         >
           <ReactMarkdown
             remarkPlugins={[remarkGfm]}
@@ -287,7 +287,7 @@ export default function VHook() {
                 return (
                   <div className="not-prose my-8 overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
                     <div className="overflow-x-auto">
-                      <table className="w-full border-collapse text-left text-[15px] leading-6" {...props}>
+                      <table className="w-full border-collapse text-left text-[20px] leading-7" {...props}>
                         {children}
                       </table>
                     </div>
