@@ -63,7 +63,7 @@ The final paper uses a standard prototype as a baseline for characterization:
 | Parameter | Baseline value |
 | --- | --- |
 | Hook form | Full hook |
-| Footprint | 44 mm x 44 mm |
+| Footprint | 48 mm x 48 mm |
 | Hook array | 10 x 10 |
 | Number of hooks | 100 |
 | Hook length | 15 mm |
