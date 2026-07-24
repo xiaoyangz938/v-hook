@@ -30,12 +30,12 @@ V-Hook is fabricated with a standard FDM printer. In the final prototype pipelin
 
 The paper studies four basic hook morphologies:
 
-| Hook form | Main behavior |
-| --- | --- |
-| Full hook | Stable directional movement along the hook bend direction. |
-| Tilted hook | Directional movement with a more compliant load path. |
-| Half hook | Often moves opposite to the hook bend because of its asymmetric contact pattern. |
-| Double hook | More spring-like deformation and a wider validated excitation window. |
+| Hook form | Main behavior | Downloads |
+| --- | --- | --- |
+| Full hook | Stable directional movement along the hook bend direction. | [G-code](/media/downloads/docs/full-hook/FormTestingPrototype_FullHook_Base48mmx48mm_Array6x6_L20mm.gcode) [3dm](/media/downloads/docs/full-hook/FormTestingPrototype_FullHook_Base48mmx48mm_Array6x6_L20mm.3dm) [Gh](/media/downloads/docs/full-hook/FormTestingPrototype_FullHook_Base48mmx48mm_Array6x6_L20mm.gh) |
+| Tilted hook | Directional movement with a more compliant load path. | [G-code](/media/downloads/docs/tilted-hook/FormTestingPrototype_TiltedHook_Base48mmx48mm_Array6x6_L20mm.gcode) [3dm](/media/downloads/docs/tilted-hook/FormTestingPrototype_TiltedHook_Base48mmx48mm_Array6x6_L20mm.3dm) [Gh](/media/downloads/docs/tilted-hook/FormTestingPrototype_TiltedHook_Base48mmx48mm_Array6x6_L20mm.gh) |
+| Half hook | Often moves opposite to the hook bend because of its asymmetric contact pattern. | [G-code](/media/downloads/docs/half-hook/FormTestingPrototype_HalfHook_Base48mmx48mm_Array6x6_L20mm.gcode) [3dm](/media/downloads/docs/half-hook/FormTestingPrototype_HalfHook_Base48mmx48mm_Array6x6_L20mm.3dm) [Gh](/media/downloads/docs/half-hook/FormTestingPrototype_HalfHook_Base48mmx48mm_Array6x6_L20mm.gh) |
+| Double hook | More spring-like deformation and a wider validated excitation window. | [G-code](/media/downloads/docs/double-hook/FormTestingPrototype_DoubleHook_Base48mmx48mm_Array6x6_L40mm.gcode) [3dm](/media/downloads/docs/double-hook/FormTestingPrototype_DoubleHook_Base48mmx48mm_Array6x6_L40mm.3dm) [Gh](/media/downloads/docs/double-hook/FormTestingPrototype_DoubleHook_Base48mmx48mm_Array6x6_L40mm.gh) |
 
 These hook forms can be further adjusted through hook length, density, array layout, support-wall placement, base shape, and module connection strategy.
 
@@ -67,6 +67,8 @@ The final paper uses a standard prototype as a baseline for characterization:
 | Hook length | 15 mm |
 | Base thickness | 1.2 mm |
 | Module mass | 3.8 g |
+
+**Prototype files:** [G-code](/media/downloads/docs/standard-prototype/StandardPrototype_FullHook_Base48mmx48mm_Array10x10_L15mm.gcode) [3dm](/media/downloads/docs/standard-prototype/StandardPrototype_FullHook_Base48mmx48mm_Array10x10_L15mm.3dm) [Gh](/media/downloads/docs/standard-prototype/StandardPrototype_FullHook_Base48mmx48mm_Array10x10_L15mm.gh)
 
 The vibration platform was driven by an **SDVC-31 controller**. The output voltage was fixed at **90 V**, while the controller frequency was varied. The paper notes that the controller frequency does not necessarily equal the physical vibration frequency of the platform.
 

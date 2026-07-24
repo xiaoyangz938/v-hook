@@ -1,6 +1,7 @@
 [
   {
     "id": 1,
+    "displayOrder": 5,
     "title": "V-lego",
     "author": "Maker_Xiao",
     "image": "/media/images/uploaded/community/v-lego.png",
@@ -10,8 +11,14 @@
     "vibrationCondition": "manual tapping",
     "contactSurface": "Wooden desk",
     "loadCondition": "about 18.9g",
-    "gcodeFileName": "v-lego.gcode",
-    "gcodeUrl": "/media/downloads/community/v-lego/v-lego.gcode",
+    "notes": "Hooks in different directions, assembled according to needs",
+    "gcodeFileName": "v-lego-1.gcode",
+    "gcodeUrl": "/media/downloads/community/v-lego/v-lego-1.gcode",
+    "gcodeFiles": [
+      { "fileName": "v-lego-1.gcode", "url": "/media/downloads/community/v-lego/v-lego-1.gcode" },
+      { "fileName": "v-lego-2.gcode", "url": "/media/downloads/community/v-lego/v-lego-2.gcode" },
+      { "fileName": "v-lego-3.gcode", "url": "/media/downloads/community/v-lego/v-lego-3.gcode" }
+    ],
     "tdmFileName": "v-lego.3dm",
     "tdmUrl": "/media/downloads/community/v-lego/v-lego.3dm"
   },
@@ -26,6 +33,7 @@
     "vibrationCondition": "cylindrical vibration motor, 5 V",
     "contactSurface": "Wooden desk",
     "loadCondition": "about 86.5g",
+    "notes": "Need to print four sets, then piece them together",
     "gcodeFileName": "v-files.gcode",
     "gcodeUrl": "/media/downloads/community/v-files/v-files.gcode",
     "tdmFileName": "v-files.3dm",
@@ -42,8 +50,13 @@
     "vibrationCondition": "Speaker playing music",
     "contactSurface": "Speaker enclosure",
     "loadCondition": "about 9.6g",
-    "gcodeFileName": "v-music.gcode",
-    "gcodeUrl": "/media/downloads/community/v-music/v-music.gcode",
+    "notes": "Hooks in different directions, assembled according to needs",
+    "gcodeFileName": "v-music-1.gcode",
+    "gcodeUrl": "/media/downloads/community/v-music/v-music-1.gcode",
+    "gcodeFiles": [
+      { "fileName": "v-music-1.gcode", "url": "/media/downloads/community/v-music/v-music-1.gcode" },
+      { "fileName": "v-music-2.gcode", "url": "/media/downloads/community/v-music/v-music-2.gcode" }
+    ],
     "tdmFileName": "v-music.3dm",
     "tdmUrl": "/media/downloads/community/v-music/v-music.3dm"
   },
@@ -58,6 +71,7 @@
     "vibrationCondition": "eccentric vibration motor, 6V",
     "contactSurface": "Wooden desk",
     "loadCondition": "about 260.3g",
+    "notes": "Needs trimming after printing",
     "gcodeFileName": "v-camera.gcode",
     "gcodeUrl": "/media/downloads/community/v-camera/v-camera.gcode",
     "tdmFileName": "v-camera.3dm",
@@ -65,6 +79,7 @@
   },
   {
     "id": 5,
+    "displayOrder": 1,
     "title": "V-Robot",
     "author": "Maker_Wang",
     "image": "/media/images/uploaded/community/v-robot.png",
@@ -74,6 +89,7 @@
     "vibrationCondition": "Flat vibration motor, 4.5 V",
     "contactSurface": "Asphalt pavement",
     "loadCondition": "about 10.8g",
+    "notes": "None",
     "gcodeFileName": "v-robot.gcode",
     "gcodeUrl": "/media/downloads/community/v-robot/v-robot.gcode",
     "tdmFileName": "v-robot.3dm",
@@ -90,8 +106,13 @@
     "vibrationCondition": "eccentric vibration motor, 6V",
     "contactSurface": "Wooden desk/floor",
     "loadCondition": "about 200.5g",
-    "gcodeFileName": "v-home-robot.gcode",
-    "gcodeUrl": "/media/downloads/community/v-home-robot/v-home-robot.gcode",
+    "notes": "Needs trimming after printing; print two semicircles and control the motor position",
+    "gcodeFileName": "v-home-robot-1.gcode",
+    "gcodeUrl": "/media/downloads/community/v-home-robot/v-home-robot-1.gcode",
+    "gcodeFiles": [
+      { "fileName": "v-home-robot-1.gcode", "url": "/media/downloads/community/v-home-robot/v-home-robot-1.gcode" },
+      { "fileName": "v-home-robot-2.gcode", "url": "/media/downloads/community/v-home-robot/v-home-robot-2.gcode" }
+    ],
     "tdmFileName": "v-home-robot.3dm",
     "tdmUrl": "/media/downloads/community/v-home-robot/v-home-robot.3dm"
   },
@@ -106,6 +127,7 @@
     "vibrationCondition": "vibration platform",
     "contactSurface": "Wooden desk",
     "loadCondition": "about 208.5g",
+    "notes": "None",
     "gcodeFileName": "v-phone.gcode",
     "gcodeUrl": "/media/downloads/community/v-phone/v-phone.gcode",
     "tdmFileName": "v-phone.3dm",
@@ -122,6 +144,7 @@
     "vibrationCondition": "Flat vibration motor, 4.5 V",
     "contactSurface": "Dirt road",
     "loadCondition": "about 54.0g",
+    "notes": "Needs trimming after printing",
     "gcodeFileName": "v-minirobot.gcode",
     "gcodeUrl": "/media/downloads/community/v-minirobot/v-minirobot.gcode",
     "tdmFileName": "v-minirobot.3dm",
@@ -138,6 +161,7 @@
     "vibrationCondition": "Flat vibration motor, 4.5 V",
     "contactSurface": "Printed paper sheet",
     "loadCondition": "about 33.6g",
+    "notes": "Needs trimming after printing",
     "gcodeFileName": "v-curling.gcode",
     "gcodeUrl": "/media/downloads/community/v-curling/v-curling.gcode",
     "tdmFileName": "v-curling.3dm",
@@ -154,8 +178,14 @@
     "vibrationCondition": "3D printer operation",
     "contactSurface": "3D printer build plate",
     "loadCondition": "about 66.2g",
-    "gcodeFileName": "v-whale.gcode",
-    "gcodeUrl": "/media/downloads/community/v-whale/v-whale.gcode",
+    "notes": "The head, body, and tail need to be printed separately.",
+    "gcodeFileName": "v-whale-1.gcode",
+    "gcodeUrl": "/media/downloads/community/v-whale/v-whale-1.gcode",
+    "gcodeFiles": [
+      { "fileName": "v-whale-1.gcode", "url": "/media/downloads/community/v-whale/v-whale-1.gcode" },
+      { "fileName": "v-whale-2.gcode", "url": "/media/downloads/community/v-whale/v-whale-2.gcode" },
+      { "fileName": "v-whale-3.gcode", "url": "/media/downloads/community/v-whale/v-whale-3.gcode" }
+    ],
     "tdmFileName": "v-whale.3dm",
     "tdmUrl": "/media/downloads/community/v-whale/v-whale.3dm"
   }

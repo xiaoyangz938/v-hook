@@ -2,11 +2,13 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Search, Download, X, Eye, LayoutGrid, Clock, Globe, Settings, Github, Heart, Upload, Image as ImageIcon, Trash2, RotateCcw, FileText, Info } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { zipSync } from 'fflate';
 import { cn } from '../lib/utils';
 import seedCommunityItems from '../../data/community-items.json';
 
 type CommunityItem = {
   id: number;
+  displayOrder?: number;
   title: string;
   author: string;
   image: string;
@@ -15,10 +17,12 @@ type CommunityItem = {
   vibrationCondition?: string;
   contactSurface?: string;
   loadCondition?: string;
+  notes?: string;
   isLiked?: boolean;
   lastOpenedAt?: number;
   gcodeFileName?: string;
   gcodeUrl?: string;
+  gcodeFiles?: Array<{ fileName: string; url: string }>;
   tdmFileName?: string;
   tdmUrl?: string;
   isUserCreated?: boolean;
@@ -28,6 +32,8 @@ type CommunityItem = {
 const COMMUNITY_ITEMS_STORAGE_KEY = 'vhook-community-items';
 const COMMUNITY_UPLOAD_LIMIT_MB = 4;
 const seedItems = seedCommunityItems as CommunityItem[];
+
+const getDisplayOrder = (item: CommunityItem) => item.displayOrder ?? item.id;
 
 function readStoredCommunityItems() {
   try {
@@ -93,15 +99,16 @@ export default function Community() {
   const [vibrationCondition, setVibrationCondition] = useState('');
   const [contactSurface, setContactSurface] = useState('');
   const [loadCondition, setLoadCondition] = useState('');
+  const [notes, setNotes] = useState('');
   const [coverImageFile, setCoverImageFile] = useState<File | null>(null);
   const [coverImagePreview, setCoverImagePreview] = useState<string | null>(null);
-  const [gcodeFile, setGcodeFile] = useState<File | null>(null);
+  const [gcodeFiles, setGcodeFiles] = useState<File[]>([]);
   const [tdmFile, setTdmFile] = useState<File | null>(null);
   const [agreedToTerms, setAgreedToTerms] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
-    setItems(getInitialCommunityItems().sort((a, b) => b.id - a.id));
+    setItems(getInitialCommunityItems().sort((a, b) => getDisplayOrder(b) - getDisplayOrder(a)));
     setHasLoadedItems(true);
   }, []);
 
@@ -141,7 +148,7 @@ export default function Community() {
     if (!shouldReset) return;
 
     window.localStorage.removeItem(COMMUNITY_ITEMS_STORAGE_KEY);
-    setItems([...seedItems].sort((a, b) => b.id - a.id));
+    setItems([...seedItems].sort((a, b) => getDisplayOrder(b) - getDisplayOrder(a)));
     setSelectedItem(null);
     setActiveTab('online');
     setSearchQuery('');
@@ -158,7 +165,7 @@ export default function Community() {
       if (!normalizedSearchQuery) return true;
 
       return [item.title, item.author]
-        .concat([item.vibrationCondition, item.contactSurface, item.loadCondition])
+        .concat([item.vibrationCondition, item.contactSurface, item.loadCondition, item.notes])
         .filter(Boolean)
         .some((value) => value!.toLowerCase().includes(normalizedSearchQuery));
     })
@@ -166,7 +173,7 @@ export default function Community() {
       if (activeTab === 'recent') {
         return (b.lastOpenedAt || 0) - (a.lastOpenedAt || 0);
       }
-      return b.id - a.id;
+      return getDisplayOrder(b) - getDisplayOrder(a);
     });
 
   const resetUploadForm = () => {
@@ -175,9 +182,10 @@ export default function Community() {
     setVibrationCondition('');
     setContactSurface('');
     setLoadCondition('');
+    setNotes('');
     setCoverImageFile(null);
     setCoverImagePreview(null);
-    setGcodeFile(null);
+    setGcodeFiles([]);
     setTdmFile(null);
     setAgreedToTerms(false);
     setIsSubmitting(false);
@@ -193,12 +201,17 @@ export default function Community() {
     setIsSubmitting(true);
     try {
       ensureFileFitsLocalStorage(coverImageFile);
-      ensureFileFitsLocalStorage(gcodeFile);
+      gcodeFiles.forEach(ensureFileFitsLocalStorage);
       ensureFileFitsLocalStorage(tdmFile);
 
-      const [coverImageUrl, gcodeUrl, tdmUrl] = await Promise.all([
+      const [coverImageUrl, gcodeAssets, tdmUrl] = await Promise.all([
         coverImageFile ? fileToDataUrl(coverImageFile) : Promise.resolve('/media/images/uploaded/home/cover.png'),
-        gcodeFile ? fileToDataUrl(gcodeFile) : Promise.resolve(undefined),
+        Promise.all(
+          gcodeFiles.map(async (file) => ({
+            fileName: file.name,
+            url: await fileToDataUrl(file),
+          }))
+        ),
         tdmFile ? fileToDataUrl(tdmFile) : Promise.resolve(undefined),
       ]);
 
@@ -212,8 +225,10 @@ export default function Community() {
         vibrationCondition: vibrationCondition.trim(),
         contactSurface: contactSurface.trim(),
         loadCondition: loadCondition.trim(),
-        gcodeFileName: gcodeFile?.name,
-        gcodeUrl,
+        notes: notes.trim(),
+        gcodeFileName: gcodeAssets[0]?.fileName,
+        gcodeUrl: gcodeAssets[0]?.url,
+        gcodeFiles: gcodeAssets,
         tdmFileName: tdmFile?.name,
         tdmUrl,
         isUserCreated: true,
@@ -228,6 +243,40 @@ export default function Community() {
     } catch (error) {
       window.alert(error instanceof Error ? error.message : 'Upload failed. Please try again.');
       setIsSubmitting(false);
+    }
+  };
+
+  const getGcodeAssets = (item: CommunityItem) => {
+    if (item.gcodeFiles?.length) return item.gcodeFiles;
+    if (item.gcodeFileName && item.gcodeUrl) {
+      return [{ fileName: item.gcodeFileName, url: item.gcodeUrl }];
+    }
+    return [];
+  };
+
+  const handleDownloadGcodeFiles = async (item: CommunityItem) => {
+    const assets = getGcodeAssets(item);
+    if (assets.length < 2) return;
+
+    try {
+      const entries = await Promise.all(
+        assets.map(async (asset) => {
+          const response = await fetch(asset.url);
+          if (!response.ok) throw new Error(`Failed to load ${asset.fileName}`);
+          return [asset.fileName, new Uint8Array(await response.arrayBuffer())] as const;
+        })
+      );
+      const zipBlob = new Blob([zipSync(Object.fromEntries(entries))], { type: 'application/zip' });
+      const zipUrl = URL.createObjectURL(zipBlob);
+      const link = document.createElement('a');
+      link.href = zipUrl;
+      link.download = `${item.title.replace(/[^a-z0-9_-]+/gi, '-').replace(/^-+|-+$/g, '') || 'v-hook'}-gcode.zip`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(zipUrl), 1000);
+    } catch (error) {
+      window.alert(error instanceof Error ? error.message : 'Unable to create the G-code ZIP file.');
     }
   };
 
@@ -262,31 +311,31 @@ export default function Community() {
             <button
               onClick={() => setActiveTab('library')}
               className={cn(
-                'w-full flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-full transition-colors',
+                'w-full flex items-center gap-3 px-4 py-3 text-[17px] font-medium rounded-full transition-colors',
                 activeTab === 'library' ? 'text-white bg-[#3a3a3a] shadow-sm' : 'text-gray-600 hover:bg-gray-50'
               )}
             >
-              <LayoutGrid className="w-4 h-4" />
+              <LayoutGrid className="w-5 h-5" />
               Library
             </button>
             <button
               onClick={() => setActiveTab('recent')}
               className={cn(
-                'w-full flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-full transition-colors',
+                'w-full flex items-center gap-3 px-4 py-3 text-[17px] font-medium rounded-full transition-colors',
                 activeTab === 'recent' ? 'text-white bg-[#3a3a3a] shadow-sm' : 'text-gray-600 hover:bg-gray-50'
               )}
             >
-              <Clock className="w-4 h-4" />
+              <Clock className="w-5 h-5" />
               Recently Opened
             </button>
             <button
               onClick={() => setActiveTab('online')}
               className={cn(
-                'w-full flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-full transition-colors',
+                'w-full flex items-center gap-3 px-4 py-3 text-[17px] font-medium rounded-full transition-colors',
                 activeTab === 'online' ? 'text-white bg-[#3a3a3a] shadow-sm' : 'text-gray-600 hover:bg-gray-50'
               )}
             >
-              <Globe className="w-4 h-4" />
+              <Globe className="w-5 h-5" />
               Online
             </button>
           </nav>
@@ -294,16 +343,16 @@ export default function Community() {
           <div className="p-4 space-y-1 border-t border-gray-100 shrink-0">
             <button
               onClick={() => setIsSettingsOpen(true)}
-              className="w-full flex items-center gap-3 px-4 py-3 text-sm font-medium text-gray-600 rounded-full hover:bg-gray-50 transition-colors"
+              className="w-full flex items-center gap-3 px-4 py-3 text-[17px] font-medium text-gray-600 rounded-full hover:bg-gray-50 transition-colors"
             >
-              <Settings className="w-4 h-4" />
+              <Settings className="w-5 h-5" />
               Settings
             </button>
             <button
               onClick={() => setIsAboutOpen(true)}
-              className="w-full flex items-center gap-3 px-4 py-3 text-sm font-medium text-gray-600 rounded-full hover:bg-gray-50 transition-colors"
+              className="w-full flex items-center gap-3 px-4 py-3 text-[17px] font-medium text-gray-600 rounded-full hover:bg-gray-50 transition-colors"
             >
-              <Info className="w-4 h-4" />
+              <Info className="w-5 h-5" />
               About / GitHub
             </button>
           </div>
@@ -451,6 +500,10 @@ export default function Community() {
                     <p className="text-xs font-semibold uppercase tracking-wider text-gray-400">Load</p>
                     <p className="mt-1 font-semibold text-gray-900">{selectedItem.loadCondition || 'Not specified'}</p>
                   </div>
+                  <div className="rounded-2xl bg-gray-50 p-4">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-gray-400">Other / Notes</p>
+                    <p className="mt-1 whitespace-pre-wrap font-semibold text-gray-900">{selectedItem.notes || 'Not specified'}</p>
+                  </div>
                 </div>
 
                 <div className="mt-8 flex items-center gap-6 pt-6 border-t border-gray-100">
@@ -462,14 +515,22 @@ export default function Community() {
                     <Download className="w-5 h-5" />
                     <span className="font-medium">{selectedItem.downloads} Downloads</span>
 
-                    <div className="absolute bottom-full left-0 mb-2 w-32 bg-white rounded-lg shadow-lg border border-gray-100 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 overflow-hidden z-20">
+                    <div className="absolute bottom-full left-0 mb-2 w-44 bg-white rounded-lg shadow-lg border border-gray-100 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 overflow-hidden z-20">
                       {selectedItem.tdmFileName && selectedItem.tdmUrl ? (
                         <a href={selectedItem.tdmUrl} download={selectedItem.tdmFileName} className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-600 transition-colors">.3dm File</a>
                       ) : (
                         <div className="w-full text-left px-4 py-2 text-sm text-gray-400 cursor-not-allowed">No .3dm</div>
                       )}
-                      {selectedItem.gcodeFileName && selectedItem.gcodeUrl ? (
-                        <a href={selectedItem.gcodeUrl} download={selectedItem.gcodeFileName} className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-600 transition-colors">.gcode File</a>
+                      {getGcodeAssets(selectedItem).length > 1 ? (
+                        <button
+                          type="button"
+                          onClick={() => handleDownloadGcodeFiles(selectedItem)}
+                          className="block w-full px-4 py-2 text-left text-sm text-gray-700 transition-colors hover:bg-gray-50 hover:text-blue-600"
+                        >
+                          G-code ZIP ({getGcodeAssets(selectedItem).length})
+                        </button>
+                      ) : getGcodeAssets(selectedItem).length === 1 ? (
+                        <a href={getGcodeAssets(selectedItem)[0].url} download={getGcodeAssets(selectedItem)[0].fileName} className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-600 transition-colors">.gcode File</a>
                       ) : (
                         <div className="w-full text-left px-4 py-2 text-sm text-gray-400 cursor-not-allowed">No .gcode</div>
                       )}
@@ -687,6 +748,17 @@ export default function Community() {
                       className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all outline-none"
                     />
                   </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Other / Notes <span className="text-gray-400">(optional)</span></label>
+                    <textarea
+                      value={notes}
+                      onChange={(e) => setNotes(e.target.value)}
+                      placeholder="e.g., Hook type, dimensions, material, motion behavior, or other observations"
+                      rows={3}
+                      className="w-full resize-y px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all outline-none"
+                    />
+                  </div>
                 </div>
 
                 <div>
@@ -728,25 +800,28 @@ export default function Community() {
                       <input
                         type="file"
                         accept=".gcode"
+                        multiple
                         className="hidden"
-                        onChange={(e) => setGcodeFile(e.target.files?.[0] || null)}
+                        onChange={(e) => setGcodeFiles(Array.from(e.target.files || []))}
                       />
-                      {gcodeFile ? (
+                      {gcodeFiles.length > 0 ? (
                         <div className="flex flex-col items-center w-full">
                           <Upload className="w-6 h-6 text-green-600 mb-2" />
-                          <p className="text-sm font-medium text-green-700 truncate w-full px-2">{gcodeFile.name}</p>
+                          <p className="w-full truncate px-2 text-sm font-medium text-green-700">
+                            {gcodeFiles.length === 1 ? gcodeFiles[0].name : `${gcodeFiles.length} G-code files selected`}
+                          </p>
                         </div>
                       ) : (
                         <div className="flex flex-col items-center">
                           <Upload className="w-6 h-6 text-gray-400 mb-2 group-hover:scale-110 transition-transform" />
-                          <p className="text-sm font-medium text-gray-600">Upload .gcode</p>
+                          <p className="text-sm font-medium text-gray-600">Upload .gcode files</p>
                         </div>
                       )}
                     </label>
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">3DM File</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">3dm File</label>
                     <label className="border-2 border-dashed border-gray-300 rounded-xl p-4 text-center hover:bg-gray-50 hover:border-gray-400 transition-colors cursor-pointer group h-32 flex flex-col items-center justify-center">
                       <input
                         type="file"

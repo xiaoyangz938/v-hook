@@ -4,7 +4,7 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeSlug from 'rehype-slug';
 import rehypeRaw from 'rehype-raw';
-import { ChevronsLeft, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { ChevronsLeft, Download, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
@@ -304,7 +304,7 @@ export default function VHook() {
                 return (
                   <div className="not-prose my-8 overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
                     <div className="overflow-x-auto">
-                      <table className="w-full border-collapse text-left text-[20px] leading-7" {...props}>
+                      <table className="w-full border-collapse text-left text-[20px] leading-7 [&_td:last-child]:whitespace-nowrap [&_th:last-child]:whitespace-nowrap" {...props}>
                         {children}
                       </table>
                     </div>
@@ -325,12 +325,43 @@ export default function VHook() {
                   </td>
                 );
               },
+              a({ children, href, ...props }: any) {
+                if (href?.startsWith('#pending-download-')) {
+                  return (
+                    <span
+                      className="not-prose mr-2 inline-flex cursor-not-allowed items-center gap-1.5 rounded-md border border-gray-200 bg-gray-50 px-2.5 py-1.5 text-[15px] font-semibold leading-none text-gray-400"
+                      title="Download file will be available after the model file is added"
+                      aria-disabled="true"
+                    >
+                      <Download className="h-3.5 w-3.5" />
+                      {children}
+                    </span>
+                  );
+                }
+
+                if (href?.startsWith('/media/downloads/docs/')) {
+                  return (
+                    <a
+                      href={href}
+                      download
+                      className="not-prose mr-2 inline-flex items-center gap-1.5 rounded-md border border-blue-200 bg-blue-50 px-2.5 py-1.5 text-[15px] font-semibold leading-none text-blue-700 no-underline transition-colors hover:border-blue-300 hover:bg-blue-100 hover:text-blue-800"
+                      {...props}
+                    >
+                      <Download className="h-3.5 w-3.5" />
+                      {children}
+                    </a>
+                  );
+                }
+
+                return <a href={href} {...props}>{children}</a>;
+              },
               img({ alt, src }: any) {
                 const imageSrc = src || '';
                 const isWideFigure =
                   imageSrc.includes('figure-01-overview') ||
                   imageSrc.includes('figure-09-design-space') ||
                   imageSrc.includes('figure-12-design-tool') ||
+                  imageSrc.includes('figure-13-online-platform') ||
                   imageSrc.includes('figure-18-v-robot');
                 return <ResizableImage src={imageSrc} alt={alt || ''} fullWidth={isWideFigure} />;
               },
