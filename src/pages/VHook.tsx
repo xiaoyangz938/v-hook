@@ -207,8 +207,8 @@ export default function VHook() {
                       }, 800);
                     }}
                     className={cn(
-                      'flex items-center gap-2 py-1.5 px-2.5 rounded-md text-[13px] transition-colors',
-                      isRoot ? 'font-bold text-gray-800 text-sm mb-2' : 'font-normal',
+                      'flex items-center gap-2 py-2 px-2.5 rounded-md text-[15px] leading-snug transition-colors',
+                      isRoot ? 'font-bold text-gray-800 text-base mb-2' : 'font-normal',
                       isActive ? 'text-blue-600 bg-blue-50/60' : 'text-gray-500 hover:text-gray-900 hover:bg-gray-100/50'
                     )}
                   >
