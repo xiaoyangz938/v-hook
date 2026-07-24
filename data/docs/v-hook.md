@@ -1,7 +1,5 @@
 # V-Hook
 
-*Documentation adapted from the final UIST 2026 Overleaf manuscript.*
-
 ## Overview
 
 **V-Hook** is a 3D-printed locomotion mechanism that turns vibration into directional motion through hook-shaped contact structures. Instead of adding motors, wheels, or complex control circuits to every moving object, V-Hook encodes motion behavior into the printed morphology itself.
