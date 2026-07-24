@@ -635,7 +635,7 @@ export default function Community() {
                     required
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
-                    placeholder="e.g., V-Hook Racing Car"
+                    placeholder="e.g., V-Whale"
                     className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all outline-none"
                   />
                 </div>
@@ -659,7 +659,7 @@ export default function Community() {
                       required
                       value={vibrationCondition}
                       onChange={(e) => setVibrationCondition(e.target.value)}
-                      placeholder="e.g., 80 Hz vibration platform, 90 V output"
+                      placeholder="e.g., Flat vibration motor, 4.5 V"
                       className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all outline-none"
                     />
                   </div>
@@ -671,7 +671,7 @@ export default function Community() {
                       required
                       value={contactSurface}
                       onChange={(e) => setContactSurface(e.target.value)}
-                      placeholder="e.g., smooth acrylic sheet"
+                      placeholder="e.g., Wooden desk"
                       className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all outline-none"
                     />
                   </div>
@@ -683,7 +683,7 @@ export default function Community() {
                       required
                       value={loadCondition}
                       onChange={(e) => setLoadCondition(e.target.value)}
-                      placeholder="e.g., carried a 120 g payload"
+                      placeholder="e.g., about 54.0g"
                       className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all outline-none"
                     />
                   </div>
