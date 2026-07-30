@@ -31,7 +31,6 @@ type CommunityItem = {
 
 const COMMUNITY_ITEMS_STORAGE_KEY = 'vhook-community-items';
 const COMMUNITY_UPLOAD_LIMIT_MB = 4;
-const REMOVED_SEED_ITEM_IDS = new Set([10]);
 const seedItems = seedCommunityItems as CommunityItem[];
 
 const getDisplayOrder = (item: CommunityItem) => item.displayOrder ?? item.id;
@@ -63,9 +62,7 @@ function getInitialCommunityItems() {
     };
   });
 
-  const userCreatedItems = storedItems.filter(
-    (item) => !REMOVED_SEED_ITEM_IDS.has(item.id) && (item.isUserCreated || !seedIds.has(item.id))
-  );
+  const userCreatedItems = storedItems.filter((item) => item.isUserCreated || !seedIds.has(item.id));
   return [...userCreatedItems, ...refreshedSeedItems];
 }
 
