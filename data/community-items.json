@@ -166,27 +166,5 @@
     "gcodeUrl": "/media/downloads/community/v-curling/v-curling.gcode",
     "tdmFileName": "v-curling.3dm",
     "tdmUrl": "/media/downloads/community/v-curling/v-curling.3dm"
-  },
-  {
-    "id": 10,
-    "title": "V-Whale",
-    "author": "Maker_Lin",
-    "image": "/media/images/uploaded/community/v-whale.png",
-    "views": "8.4k",
-    "downloads": "1.6k",
-    "description": "A whale-shaped V-Hook application added from the latest documentation set.",
-    "vibrationCondition": "3D printer operation",
-    "contactSurface": "3D printer build plate",
-    "loadCondition": "about 66.2g",
-    "notes": "The head, body, and tail need to be printed separately.",
-    "gcodeFileName": "v-whale-1.gcode",
-    "gcodeUrl": "/media/downloads/community/v-whale/v-whale-1.gcode",
-    "gcodeFiles": [
-      { "fileName": "v-whale-1.gcode", "url": "/media/downloads/community/v-whale/v-whale-1.gcode" },
-      { "fileName": "v-whale-2.gcode", "url": "/media/downloads/community/v-whale/v-whale-2.gcode" },
-      { "fileName": "v-whale-3.gcode", "url": "/media/downloads/community/v-whale/v-whale-3.gcode" }
-    ],
-    "tdmFileName": "v-whale.3dm",
-    "tdmUrl": "/media/downloads/community/v-whale/v-whale.3dm"
   }
 ]
